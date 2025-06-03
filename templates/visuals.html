@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}Visuals & Data - Boston Hockey Central{% endblock %}
+{% block content %}
+<div style="padding: 20px 0;">
+    <h2 style="color: #c00; margin-bottom: 30px; text-align: center;">Boston University Hockey Statistics</h2>
+    
+    <!-- Program Overview -->
+    <div style="background: linear-gradient(135deg, #c00, #a00); color: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); margin-bottom: 40px; text-align: center;">
+        <h3 style="margin: 0 0 25px 0; font-size: 1.8em;">Program Overview</h3>
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px;">
+            <div>
+                <div style="font-size: 3em; font-weight: bold;">{{ players|length }}</div>
+                <div style="font-size: 1.1em; opacity: 0.9;">Total Players</div>
+            </div>
+            <div>
+                <div style="font-size: 3em; font-weight: bold;">{{ stats.total_points }}</div>
+                <div style="font-size: 1.1em; opacity: 0.9;">Total Points</div>
+            </div>
+            <div>
+                <div style="font-size: 3em; font-weight: bold;">{{ stats.total_games }}</div>
+                <div style="font-size: 1.1em; opacity: 0.9;">Total Games</div>
+            </div>
+            <div>
+                <div style="font-size: 3em; font-weight: bold;">{{ "%.1f"|format(stats.avg_ppg) }}</div>
+                <div style="font-size: 1.1em; opacity: 0.9;">Average PPG</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top 10 Scorers -->
+    <div style="background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); margin-bottom: 40px;">
+        <h3 style="color: #c00; margin: 0 0 25px 0; text-align: center;">🏆 Top 10 All-Time Point Scorers</h3>
+        <div style="display: grid; gap: 15px;">
+            {% set sorted_players = players|sort(attribute='points', reverse=True) %}
+            {% for player in sorted_players %}
+            {% if loop.index <= 10 %}
+            <div style="display: flex; align-items: center; padding: 15px; background: #f8f9fa; border-radius: 8px; border-left: 4px solid #c00;">
+                <div style="font-size: 1.5em; font-weight: bold; margin-right: 20px; color: #c00; min-width: 40px;">{{ loop.index }}</div>
+                <div style="flex: 1;">
+                    <div style="font-weight: bold; color: #333; margin-bottom: 5px;">{{ player.name }}</div>
+                    <div style="color: #666;">{{ player.points }} points ({{ player.goals }}G, {{ player.assists }}A) • {{ player.career }}</div>
+                </div>
+            </div>
+            {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Statistics Grid -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px;">
+        
+        <!-- Record Holders -->
+        <div style="background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+            <h4 style="color: #c00; margin: 0 0 20px 0; text-align: center;">🎯 Record Holders</h4>
+            
+            {% set top_scorer = players|max(attribute='points') %}
+            <div style="margin-bottom: 15px; padding: 12px; background: #f8f9fa; border-radius: 8px;">
+                <strong>Most Points:</strong><br>
+                {{ top_scorer.name }}<br>
+                <span style="color: #c00;">{{ top_scorer.points }} points</span>
+            </div>
+            
+            {% set top_goal_scorer = players|max(attribute='goals') %}
+            <div style="margin-bottom: 15px; padding: 12px; background: #f8f9fa; border-radius: 8px;">
+                <strong>Most Goals:</strong><br>
+                {{ top_goal_scorer.name }}<br>
+                <span style="color: #c00;">{{ top_goal_scorer.goals }} goals</span>
+            </div>
+            
+            {% set top_assist_leader = players|max(attribute='assists') %}
+            <div style="margin-bottom: 15px; padding: 12px; background: #f8f9fa; border-radius: 8px;">
+                <strong>Most Assists:</strong><br>
+                {{ top_assist_leader.name }}<br>
+                <span style="color: #c00;">{{ top_assist_leader.assists }} assists</span>
+            </div>
+            
+            {% set games_leader = players|max(attribute='gp') %}
+            <div style="padding: 12px; background: #f8f9fa; border-radius: 8px;">
+                <strong>Most Games:</strong><br>
+                {{ games_leader.name }}<br>
+                <span style="color: #c00;">{{ games_leader.gp }} games</span>
+            </div>
+        </div>
+
+        <!-- Achievement Milestones -->
+        <div style="background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+            <h4 style="color: #c00; margin: 0 0 20px 0; text-align: center;">🏅 Milestones</h4>
+            
+            <div style="margin-bottom: 15px; padding: 12px; background: #f8f9fa; border-radius: 8px; text-align: center;">
+                <div style="font-size: 2em; font-weight: bold; color: #c00;">{{ stats.players_100_plus }}</div>
+                <div style="color: #666;">Players with 100+ Points</div>
+            </div>
+            
+            <div style="margin-bottom: 15px; padding: 12px; background: #f8f9fa; border-radius: 8px; text-align: center;">
+                <div style="font-size: 2em; font-weight: bold; color: #c00;">{{ stats.players_200_plus }}</div>
+                <div style="color: #666;">Players with 200+ Points</div>
+            </div>
+            
+            <div style="margin-bottom: 15px; padding: 12px; background: #f8f9fa; border-radius: 8px; text-align: center;">
+                <div style="font-size: 2em; font-weight: bold; color: #c00;">{{ stats.players_50_goals }}</div>
+                <div style="color: #666;">Players with 50+ Goals</div>
+            </div>
+            
+            <div style="padding: 12px; background: #f8f9fa; border-radius: 8px; text-align: center;">
+                <div style="font-size: 2em; font-weight: bold; color: #c00;">{{ stats.players_50_assists }}</div>
+                <div style="color: #666;">Players with 50+ Assists</div>
+            </div>
+        </div>
+
+        <!-- Program Totals -->
+        <div style="background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+            <h4 style="color: #c00; margin: 0 0 20px 0; text-align: center;">📊 Program Totals</h4>
+            
+            <div style="margin-bottom: 15px; padding: 12px; background: #f8f9fa; border-radius: 8px; text-align: center;">
+                <div style="font-size: 2em; font-weight: bold; color: #c00;">{{ stats.total_goals }}</div>
+                <div style="color: #666;">Total Goals</div>
+            </div>
+            
+            <div style="margin-bottom: 15px; padding: 12px; background: #f8f9fa; border-radius: 8px; text-align: center;">
+                <div style="font-size: 2em; font-weight: bold; color: #c00;">{{ stats.total_assists }}</div>
+                <div style="color: #666;">Total Assists</div>
+            </div>
+            
+            <div style="margin-bottom: 15px; padding: 12px; background: #f8f9fa; border-radius: 8px; text-align: center;">
+                <div style="font-size: 2em; font-weight: bold; color: #c00;">{{ "%.1f"|format(stats.avg_career_length) }}</div>
+                <div style="color: #666;">Avg Career Length</div>
+            </div>
+            
+            <div style="padding: 12px; background: #f8f9fa; border-radius: 8px; text-align: center;">
+                {% if stats.goals_assists_ratio > 0 %}
+                <div style="font-size: 2em; font-weight: bold; color: #c00;">{{ "%.2f"|format(stats.goals_assists_ratio) }}:1</div>
+                {% else %}
+                <div style="font-size: 2em; font-weight: bold; color: #c00;">N/A</div>
+                {% endif %}
+                <div style="color: #666;">Goals:Assists Ratio</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

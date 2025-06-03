@@ -1,0 +1,438 @@
+{% extends "base.html" %}
+{% block title %}Player Comparison - Boston Hockey Central{% endblock %}
+{% block content %}
+<div style="padding: 20px 0;">
+    <h2 style="color: #c00; margin-bottom: 30px; text-align: center;">Player Comparison Tool</h2>
+    
+    <!-- Player Selection -->
+    <div style="background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); margin-bottom: 30px;">
+        <h3 style="color: #c00; margin-bottom: 20px; text-align: center;">Select Two Players to Compare</h3>
+        
+        <div style="display: grid; grid-template-columns: 1fr auto 1fr; gap: 20px; align-items: start; max-width: 800px; margin: 0 auto;">
+            
+            <!-- Player 1 Selection -->
+            <div>
+                <label style="display: block; color: #333; font-weight: bold; margin-bottom: 8px;">Player 1:</label>
+                <div style="position: relative;">
+                    <input type="text" id="player1Search" placeholder="Search for first player..." 
+                           style="width: 100%; padding: 12px; font-size: 16px; border: 2px solid #c00; border-radius: 8px;" 
+                           autocomplete="off">
+                    <div id="player1Results" style="position: absolute; top: 100%; left: 0; right: 0; background: white; border: 2px solid #c00; border-top: none; border-radius: 0 0 8px 8px; max-height: 200px; overflow-y: auto; z-index: 1000; display: none;"></div>
+                </div>
+                <input type="hidden" id="player1Selected" value="">
+            </div>
+            
+            <!-- VS Divider -->
+            <div style="text-align: center; font-size: 24px; font-weight: bold; color: #c00; padding-top: 35px;">
+                VS
+            </div>
+            
+            <!-- Player 2 Selection -->
+            <div>
+                <label style="display: block; color: #333; font-weight: bold; margin-bottom: 8px;">Player 2:</label>
+                <div style="position: relative;">
+                    <input type="text" id="player2Search" placeholder="Search for second player..." 
+                           style="width: 100%; padding: 12px; font-size: 16px; border: 2px solid #c00; border-radius: 8px;" 
+                           autocomplete="off">
+                    <div id="player2Results" style="position: absolute; top: 100%; left: 0; right: 0; background: white; border: 2px solid #c00; border-top: none; border-radius: 0 0 8px 8px; max-height: 200px; overflow-y: auto; z-index: 1000; display: none;"></div>
+                </div>
+                <input type="hidden" id="player2Selected" value="">
+            </div>
+        </div>
+        
+        <div style="text-align: center; margin-top: 20px;">
+            <button id="compareBtn" style="background: #ccc; color: white; padding: 15px 30px; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: not-allowed;" onclick="compareePlayers()" disabled>
+                Compare Players 🏒
+            </button>
+        </div>
+    </div>
+
+    <!-- Loading Message -->
+    <div id="loadingMessage" style="display: none; text-align: center; padding: 20px; color: #666;">
+        <div style="font-size: 2em; margin-bottom: 10px;">⏳</div>
+        <p>Loading comparison data...</p>
+    </div>
+
+    <!-- Comparison Results -->
+    <div id="comparisonResults" style="display: none;">
+        
+        <!-- Head-to-Head Comparison -->
+        <div style="background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); margin-bottom: 30px;">
+            <h3 style="color: #c00; text-align: center; margin-bottom: 25px;">Head-to-Head Comparison</h3>
+            
+            <div id="playerComparison" style="display: grid; grid-template-columns: 1fr auto 1fr; gap: 30px; align-items: stretch;">
+                <!-- Player cards will be populated here -->
+            </div>
+        </div>
+
+        <!-- Statistical Rankings -->
+        <div style="background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); margin-bottom: 30px;">
+            <h3 style="color: #c00; text-align: center; margin-bottom: 25px;">Rankings vs All-Time Leaders</h3>
+            <div id="rankingsComparison">
+                <!-- Rankings will be populated here -->
+            </div>
+        </div>
+
+        <!-- Top 5 Charts -->
+        <div style="background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+            <h3 style="color: #c00; text-align: center; margin-bottom: 25px;">How They Stack Against the Top 5</h3>
+            <div id="top5Charts" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 25px;">
+                <!-- Charts will be populated here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Error Message -->
+    <div id="errorMessage" style="display: none; background: #ffe6e6; border: 2px solid #ff9999; color: #cc0000; padding: 20px; border-radius: 8px; text-align: center; margin-top: 20px;">
+        <h4>Error</h4>
+        <p id="errorText"></p>
+    </div>
+</div>
+
+<script>
+let comparisonData = null;
+let allPlayers = {{ players | tojson }};
+
+// Search functionality
+function setupPlayerSearch() {
+    const player1Search = document.getElementById('player1Search');
+    const player2Search = document.getElementById('player2Search');
+    const player1Results = document.getElementById('player1Results');
+    const player2Results = document.getElementById('player2Results');
+    
+    function searchPlayers(searchTerm, resultsDiv, selectedInput, searchInput, otherPlayerInput) {
+        if (searchTerm.length < 2) {
+            resultsDiv.style.display = 'none';
+            return;
+        }
+        
+        const filtered = allPlayers.filter(player => 
+            player.name.toLowerCase().includes(searchTerm.toLowerCase())
+        ).slice(0, 10); // Limit to 10 results
+        
+        if (filtered.length === 0) {
+            resultsDiv.style.display = 'none';
+            return;
+        }
+        
+        resultsDiv.innerHTML = filtered.map(player => 
+            `<div onclick="selectPlayer('${player.name}', '${selectedInput.id}', '${searchInput.id}')" 
+                  style="padding: 10px; cursor: pointer; border-bottom: 1px solid #eee; background: white;" 
+                  onmouseover="this.style.background='#f8f9fa'" 
+                  onmouseout="this.style.background='white'">
+                <strong>${player.name}</strong> - ${player.points} pts (${player.career})
+            </div>`
+        ).join('');
+        
+        resultsDiv.style.display = 'block';
+    }
+    
+    player1Search.addEventListener('input', function() {
+        const selected = document.getElementById('player1Selected');
+        selected.value = '';
+        updateButtonState();
+        searchPlayers(this.value, player1Results, selected, this, player2Search);
+    });
+    
+    player2Search.addEventListener('input', function() {
+        const selected = document.getElementById('player2Selected');
+        selected.value = '';
+        updateButtonState();
+        searchPlayers(this.value, player2Results, selected, this, player1Search);
+    });
+    
+    // Hide results when clicking outside
+    document.addEventListener('click', function(e) {
+        if (!e.target.closest('#player1Search') && !e.target.closest('#player1Results')) {
+            player1Results.style.display = 'none';
+        }
+        if (!e.target.closest('#player2Search') && !e.target.closest('#player2Results')) {
+            player2Results.style.display = 'none';
+        }
+    });
+}
+
+function selectPlayer(playerName, selectedInputId, searchInputId) {
+    document.getElementById(selectedInputId).value = playerName;
+    document.getElementById(searchInputId).value = playerName;
+    document.getElementById(selectedInputId.replace('Selected', 'Results')).style.display = 'none';
+    updateButtonState();
+}
+
+function updateButtonState() {
+    const player1 = document.getElementById('player1Selected').value;
+    const player2 = document.getElementById('player2Selected').value;
+    const compareBtn = document.getElementById('compareBtn');
+    
+    if (player1 && player2 && player1 !== player2) {
+        compareBtn.style.background = '#c00';
+        compareBtn.style.cursor = 'pointer';
+        compareBtn.disabled = false;
+    } else {
+        compareBtn.style.background = '#ccc';
+        compareBtn.style.cursor = 'not-allowed';
+        compareBtn.disabled = true;
+    }
+}
+
+function compareePlayers() {
+    const player1 = document.getElementById('player1Selected').value;
+    const player2 = document.getElementById('player2Selected').value;
+    
+    // Hide previous results and errors
+    document.getElementById('comparisonResults').style.display = 'none';
+    document.getElementById('errorMessage').style.display = 'none';
+    
+    if (!player1 || !player2) {
+        showError('Please select both players to compare.');
+        return;
+    }
+    
+    if (player1 === player2) {
+        showError('Please select two different players.');
+        return;
+    }
+    
+    // Show loading
+    document.getElementById('loadingMessage').style.display = 'block';
+    
+    // Make API call
+    fetch(`/api/compare-players?player1=${encodeURIComponent(player1)}&player2=${encodeURIComponent(player2)}`)
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('loadingMessage').style.display = 'none';
+            
+            if (data.error) {
+                showError(data.error);
+                return;
+            }
+            
+            comparisonData = data;
+            displayComparison(data);
+        })
+        .catch(error => {
+            document.getElementById('loadingMessage').style.display = 'none';
+            showError('Failed to load comparison data. Please try again.');
+            console.error('Error:', error);
+        });
+}
+
+function showError(message) {
+    document.getElementById('errorText').textContent = message;
+    document.getElementById('errorMessage').style.display = 'block';
+}
+
+function displayComparison(data) {
+    const { player1, player2, top5, total_players } = data;
+    
+    // Display head-to-head comparison
+    displayHeadToHead(player1, player2);
+    
+    // Display rankings
+    displayRankings(player1, player2, total_players);
+    
+    // Display top 5 charts
+    displayTop5Charts(player1, player2, top5);
+    
+    // Show results
+    document.getElementById('comparisonResults').style.display = 'block';
+}
+
+function displayHeadToHead(player1, player2) {
+    const container = document.getElementById('playerComparison');
+    
+    container.innerHTML = `
+        <!-- Player 1 Card -->
+        <div style="background: ${player1.points > player2.points ? 'linear-gradient(135deg, #d4edda, #c3e6cb)' : '#f8f9fa'}; padding: 20px; border-radius: 10px; border: 3px solid ${player1.points > player2.points ? '#28a745' : '#dee2e6'};">
+            <h4 style="color: ${player1.points > player2.points ? '#155724' : '#c00'}; text-align: center; margin-bottom: 15px; font-size: 20px;">
+                ${player1.name}
+                ${player1.points > player2.points ? ' 🏆' : ''}
+            </h4>
+            <p style="text-align: center; color: #666; margin-bottom: 15px;">Career: ${player1.career}</p>
+            
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;">
+                <div style="text-align: center; padding: 10px; background: rgba(255,255,255,0.7); border-radius: 6px;">
+                    <div style="font-size: 24px; font-weight: bold; color: ${player1.points > player2.points ? '#28a745' : '#c00'};">${player1.points}</div>
+                    <div style="font-size: 12px; color: #666;">POINTS</div>
+                </div>
+                <div style="text-align: center; padding: 10px; background: rgba(255,255,255,0.7); border-radius: 6px;">
+                    <div style="font-size: 18px; font-weight: bold; color: #333;">${player1.gp}</div>
+                    <div style="font-size: 12px; color: #666;">GAMES</div>
+                </div>
+                <div style="text-align: center; padding: 10px; background: rgba(255,255,255,0.7); border-radius: 6px;">
+                    <div style="font-size: 18px; font-weight: bold; color: #333;">${player1.goals}</div>
+                    <div style="font-size: 12px; color: #666;">GOALS</div>
+                </div>
+                <div style="text-align: center; padding: 10px; background: rgba(255,255,255,0.7); border-radius: 6px;">
+                    <div style="font-size: 18px; font-weight: bold; color: #333;">${player1.assists}</div>
+                    <div style="font-size: 12px; color: #666;">ASSISTS</div>
+                </div>
+            </div>
+            
+            <div style="text-align: center; margin-top: 15px; padding: 10px; background: rgba(255,255,255,0.9); border-radius: 6px;">
+                <div style="font-size: 16px; font-weight: bold; color: #333;">${(player1.gp > 0 ? (player1.points / player1.gp).toFixed(2) : '0.00')} PPG</div>
+            </div>
+        </div>
+        
+        <!-- VS Column -->
+        <div style="display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: bold; color: #c00;">
+            VS
+        </div>
+        
+        <!-- Player 2 Card -->
+        <div style="background: ${player2.points > player1.points ? 'linear-gradient(135deg, #d4edda, #c3e6cb)' : '#f8f9fa'}; padding: 20px; border-radius: 10px; border: 3px solid ${player2.points > player1.points ? '#28a745' : '#dee2e6'};">
+            <h4 style="color: ${player2.points > player1.points ? '#155724' : '#c00'}; text-align: center; margin-bottom: 15px; font-size: 20px;">
+                ${player2.name}
+                ${player2.points > player1.points ? ' 🏆' : ''}
+            </h4>
+            <p style="text-align: center; color: #666; margin-bottom: 15px;">Career: ${player2.career}</p>
+            
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;">
+                <div style="text-align: center; padding: 10px; background: rgba(255,255,255,0.7); border-radius: 6px;">
+                    <div style="font-size: 24px; font-weight: bold; color: ${player2.points > player1.points ? '#28a745' : '#c00'};">${player2.points}</div>
+                    <div style="font-size: 12px; color: #666;">POINTS</div>
+                </div>
+                <div style="text-align: center; padding: 10px; background: rgba(255,255,255,0.7); border-radius: 6px;">
+                    <div style="font-size: 18px; font-weight: bold; color: #333;">${player2.gp}</div>
+                    <div style="font-size: 12px; color: #666;">GAMES</div>
+                </div>
+                <div style="text-align: center; padding: 10px; background: rgba(255,255,255,0.7); border-radius: 6px;">
+                    <div style="font-size: 18px; font-weight: bold; color: #333;">${player2.goals}</div>
+                    <div style="font-size: 12px; color: #666;">GOALS</div>
+                </div>
+                <div style="text-align: center; padding: 10px; background: rgba(255,255,255,0.7); border-radius: 6px;">
+                    <div style="font-size: 18px; font-weight: bold; color: #333;">${player2.assists}</div>
+                    <div style="font-size: 12px; color: #666;">ASSISTS</div>
+                </div>
+            </div>
+            
+            <div style="text-align: center; margin-top: 15px; padding: 10px; background: rgba(255,255,255,0.9); border-radius: 6px;">
+                <div style="font-size: 16px; font-weight: bold; color: #333;">${(player2.gp > 0 ? (player2.points / player2.gp).toFixed(2) : '0.00')} PPG</div>
+            </div>
+        </div>
+    `;
+}
+
+function displayRankings(player1, player2, totalPlayers) {
+    const container = document.getElementById('rankingsComparison');
+    
+    container.innerHTML = `
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+            <div style="text-align: center;">
+                <h4 style="color: #c00; margin-bottom: 15px;">${player1.name} Rankings</h4>
+                <div style="display: grid; gap: 10px;">
+                    <div style="background: #f8f9fa; padding: 12px; border-radius: 6px;">
+                        <strong>Points:</strong> #${player1.points_rank} of ${totalPlayers}
+                    </div>
+                    <div style="background: #f8f9fa; padding: 12px; border-radius: 6px;">
+                        <strong>Goals:</strong> #${player1.goals_rank} of ${totalPlayers}
+                    </div>
+                    <div style="background: #f8f9fa; padding: 12px; border-radius: 6px;">
+                        <strong>Assists:</strong> #${player1.assists_rank} of ${totalPlayers}
+                    </div>
+                    <div style="background: #f8f9fa; padding: 12px; border-radius: 6px;">
+                        <strong>Games:</strong> #${player1.gp_rank} of ${totalPlayers}
+                    </div>
+                </div>
+            </div>
+            
+            <div style="text-align: center;">
+                <h4 style="color: #c00; margin-bottom: 15px;">${player2.name} Rankings</h4>
+                <div style="display: grid; gap: 10px;">
+                    <div style="background: #f8f9fa; padding: 12px; border-radius: 6px;">
+                        <strong>Points:</strong> #${player2.points_rank} of ${totalPlayers}
+                    </div>
+                    <div style="background: #f8f9fa; padding: 12px; border-radius: 6px;">
+                        <strong>Goals:</strong> #${player2.goals_rank} of ${totalPlayers}
+                    </div>
+                    <div style="background: #f8f9fa; padding: 12px; border-radius: 6px;">
+                        <strong>Assists:</strong> #${player2.assists_rank} of ${totalPlayers}
+                    </div>
+                    <div style="background: #f8f9fa; padding: 12px; border-radius: 6px;">
+                        <strong>Games:</strong> #${player2.gp_rank} of ${totalPlayers}
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function displayTop5Charts(player1, player2, top5) {
+    const container = document.getElementById('top5Charts');
+    const categories = ['points', 'goals', 'assists', 'gp'];
+    const categoryNames = ['Points', 'Goals', 'Assists', 'Games Played'];
+    
+    let chartsHTML = '';
+    
+    categories.forEach((category, index) => {
+        const top5Data = top5[category];
+        const maxValue = Math.max(...top5Data.map(p => p[category]));
+        
+        // Create combined array with top 5 and comparison players, then sort by rank
+        let allPlayersForChart = [...top5Data];
+        
+        // Add comparison players if they're not in top 5
+        [player1, player2].forEach(player => {
+            const inTop5 = top5Data.some(p => p.name === player.name);
+            if (!inTop5) {
+                allPlayersForChart.push({
+                    name: player.name,
+                    [category]: player[category],
+                    rank: player[category + '_rank']
+                });
+            }
+        });
+        
+        // Sort by the stat value (descending) to ensure proper ranking order
+        allPlayersForChart.sort((a, b) => b[category] - a[category]);
+        
+        chartsHTML += `
+            <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; min-height: 300px;">
+                <h4 style="color: #c00; text-align: center; margin-bottom: 15px; font-size: 16px;">${categoryNames[index]} Leaders</h4>
+                <div style="margin-bottom: 15px;">
+        `;
+        
+        // Display all players in correct order
+        allPlayersForChart.forEach((player, displayIndex) => {
+            const percentage = (player[category] / maxValue) * 100;
+            const isPlayer1 = player.name === player1.name;
+            const isPlayer2 = player.name === player2.name;
+            const actualRank = player.rank || (displayIndex + 1);
+            
+            // Truncate long names to prevent overlap
+            const displayName = player.name.length > 12 ? player.name.substring(0, 12) + '...' : player.name;
+            
+            chartsHTML += `
+                <div style="display: flex; align-items: center; margin-bottom: 6px;">
+                    <div style="width: 30px; text-align: center; color: #666; font-size: 11px; flex-shrink: 0;">#${actualRank}</div>
+                    <div style="flex: 1; margin: 0 8px;">
+                        <div style="background: #e9ecef; height: 22px; border-radius: 11px; overflow: hidden; position: relative;">
+                            <div style="background: ${isPlayer1 || isPlayer2 ? '#28a745' : '#c00'}; height: 100%; width: ${percentage}%; transition: width 0.5s ease;"></div>
+                            <div style="position: absolute; left: 6px; top: 50%; transform: translateY(-50%); color: white; font-size: 10px; font-weight: bold; white-space: nowrap; overflow: hidden;">
+                                ${displayName}
+                            </div>
+                        </div>
+                    </div>
+                    <div style="width: 35px; text-align: right; font-weight: bold; color: #333; font-size: 12px; flex-shrink: 0;">
+                        ${player[category]}
+                    </div>
+                </div>
+            `;
+        });
+        
+        chartsHTML += `
+                </div>
+            </div>
+        `;
+    });
+    
+    container.innerHTML = chartsHTML;
+}
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', function() {
+    setupPlayerSearch();
+    updateButtonState();
+});
+</script>
+{% endblock %} 

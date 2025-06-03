@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+{% extends "base.html" %}
+{% block title %}All-time Players{% endblock %}
+{% block content %}
+<div style="padding: 20px;">
+    <h2 style="color: #c00; margin-bottom: 20px;">Boston University All-Time Players</h2>
+    
+    <!-- Simple Search Bar -->
+    <div style="margin-bottom: 20px;">
+        <input type="text" id="searchInput" placeholder="Search players by name..." 
+               style="width: 300px; padding: 10px; font-size: 16px; border: 2px solid #c00; border-radius: 5px;">
+        <button onclick="clearSearch()" style="padding: 10px 15px; margin-left: 10px; background-color: #c00; color: white; border: none; border-radius: 5px; cursor: pointer;">Clear</button>
+    </div>
+
+    <!-- Quick Stats -->
+    <div style="margin-bottom: 20px; background-color: #f8f8f8; padding: 15px; border-radius: 5px;">
+        <p><strong>Total Players:</strong> <span id="totalPlayers">{{ players|length }}</span></p>
+        <p><strong>Showing:</strong> <span id="visiblePlayers">{{ players|length }}</span> players</p>
+    </div>
+
+    <!-- Simplified Player Cards -->
+    <div id="playerCards" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 15px;">
+        {% for player in players %}
+        <div class="player-card" style="background: white; border: 1px solid #ddd; border-radius: 8px; padding: 15px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); transition: transform 0.2s;">
+            <h3 style="color: #c00; margin: 0 0 10px 0; font-size: 18px;">{{ player.name }}</h3>
+            <p style="margin: 5px 0; color: #666;"><strong>Career:</strong> {{ player.career }}</p>
+            <div style="display: flex; justify-content: space-between; margin: 10px 0;">
+                <span><strong>GP:</strong> {{ player.gp }}</span>
+                <span><strong>Goals:</strong> {{ player.goals }}</span>
+                <span><strong>Assists:</strong> {{ player.assists }}</span>
+            </div>
+            <div style="text-align: center; padding: 10px; background-color: #f0f0f0; border-radius: 5px; margin-top: 10px;">
+                <strong style="color: #c00; font-size: 18px;">{{ player.points }} Points</strong>
+                {% if player.gp > 0 %}
+                <br><small>{{ (player.points / player.gp) | round(2) }} PPG</small>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- No Results Message -->
+    <div id="noResults" style="display: none; text-align: center; padding: 40px; color: #666;">
+        <h3>No players found matching your search.</h3>
+        <p>Try searching for a different name or clear your search to see all players.</p>
+    </div>
+</div>
+
+<style>
+.player-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+
+#searchInput:focus {
+    outline: none;
+    border-color: #900;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('searchInput');
+    const playerCards = document.querySelectorAll('.player-card');
+    const totalPlayersSpan = document.getElementById('totalPlayers');
+    const visiblePlayersSpan = document.getElementById('visiblePlayers');
+    const noResults = document.getElementById('noResults');
+    
+    function updateSearch() {
+        const searchTerm = searchInput.value.toLowerCase().trim();
+        let visibleCount = 0;
+        
+        playerCards.forEach(card => {
+            const playerName = card.querySelector('h3').textContent.toLowerCase();
+            
+            if (playerName.includes(searchTerm)) {
+                card.style.display = 'block';
+                visibleCount++;
+            } else {
+                card.style.display = 'none';
+            }
+        });
+        
+        visiblePlayersSpan.textContent = visibleCount;
+        
+        // Show/hide no results message
+        if (visibleCount === 0 && searchTerm !== '') {
+            noResults.style.display = 'block';
+        } else {
+            noResults.style.display = 'none';
+        }
+    }
+    
+    searchInput.addEventListener('input', updateSearch);
+    searchInput.addEventListener('keyup', function(event) {
+        if (event.key === 'Enter') {
+            updateSearch();
+        }
+    });
+});
+
+function clearSearch() {
+    document.getElementById('searchInput').value = '';
+    document.querySelectorAll('.player-card').forEach(card => {
+        card.style.display = 'block';
+    });
+    document.getElementById('visiblePlayers').textContent = document.getElementById('totalPlayers').textContent;
+    document.getElementById('noResults').style.display = 'none';
+}
+</script>
+{% endblock %} 

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+{% extends "base.html" %}
+{% block title %}Current Roster{% endblock %}
+{% block content %}
+<div style="padding: 20px 0;">
+    <h2 style="color: #c00; margin-bottom: 20px; text-align: center;">2023-24 Boston University Terriers</h2>
+    
+    <!-- Search and Filter -->
+    <div style="margin-bottom: 25px; display: flex; gap: 15px; align-items: center; flex-wrap: wrap;">
+        <input type="text" id="rosterSearch" placeholder="Search by name or position..." 
+               style="flex: 1; min-width: 250px; padding: 12px; font-size: 16px; border: 2px solid #c00; border-radius: 8px;">
+        
+        <select id="positionFilter" style="padding: 12px; font-size: 16px; border: 2px solid #c00; border-radius: 8px; background: white;">
+            <option value="">All Positions</option>
+            <option value="F">Forwards</option>
+            <option value="D">Defense</option>
+            <option value="G">Goalies</option>
+        </select>
+        
+        <button onclick="clearRosterFilters()" style="padding: 12px 20px; background-color: #c00; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 16px;">Clear</button>
+    </div>
+
+    <!-- Team Stats Overview -->
+    <div style="margin-bottom: 25px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+        <div style="background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); text-align: center;">
+            <h3 style="color: #c00; margin: 0;">Total Players</h3>
+            <p style="font-size: 24px; font-weight: bold; margin: 5px 0;" id="totalRosterCount">{{ roster|length }}</p>
+        </div>
+        <div style="background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); text-align: center;">
+            <h3 style="color: #c00; margin: 0;">Showing</h3>
+            <p style="font-size: 24px; font-weight: bold; margin: 5px 0;" id="visibleRosterCount">{{ roster|length }}</p>
+        </div>
+    </div>
+
+    <!-- Player Cards -->
+    <div id="rosterCards" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px;">
+        {% for player in roster %}
+        <div class="roster-card" data-position="{{ player.position }}" style="background: white; border-radius: 12px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); transition: all 0.3s ease; border-left: 5px solid #c00;">
+            
+            <!-- Player Header -->
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <div>
+                    <h3 style="color: #c00; margin: 0; font-size: 20px;">{{ player.name }}</h3>
+                    <p style="color: #666; margin: 2px 0; font-size: 14px;">{{ player.year }}</p>
+                </div>
+                <div style="text-align: right;">
+                    <div style="background: #c00; color: white; padding: 8px 12px; border-radius: 8px; font-weight: bold; font-size: 18px;">
+                        #{{ player.number }}
+                    </div>
+                    <p style="color: #c00; font-weight: bold; margin: 5px 0; font-size: 16px;">{{ player.position }}</p>
+                </div>
+            </div>
+
+            <!-- Physical Stats -->
+            <div style="background: #f8f9fa; padding: 12px; border-radius: 8px; margin-bottom: 12px;">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: center;">
+                    <div>
+                        <p style="color: #999; font-size: 12px; margin: 0; text-transform: uppercase; letter-spacing: 1px;">Height</p>
+                        <p style="font-weight: bold; margin: 2px 0; color: #333;">{{ player.height }}</p>
+                    </div>
+                    <div>
+                        <p style="color: #999; font-size: 12px; margin: 0; text-transform: uppercase; letter-spacing: 1px;">Weight</p>
+                        <p style="font-weight: bold; margin: 2px 0; color: #333;">{{ player.weight }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Background Info -->
+            <div style="border-top: 1px solid #e9ecef; padding-top: 12px;">
+                <div style="margin-bottom: 8px;">
+                    <span style="color: #666; font-size: 14px; font-weight: 500;">Hometown:</span>
+                    <span style="color: #333; margin-left: 5px;">{{ player.hometown }}</span>
+                </div>
+                {% if player.last_team != 'N/A' and player.last_team %}
+                <div style="margin-bottom: 8px;">
+                    <span style="color: #666; font-size: 14px; font-weight: 500;">Previous:</span>
+                    <span style="color: #333; margin-left: 5px;">{{ player.last_team }}</span>
+                </div>
+                {% endif %}
+                {% if player.nhl_draft != 'N/A' and player.nhl_draft %}
+                <div style="background: #e8f5e8; padding: 6px 10px; border-radius: 6px; margin-top: 8px;">
+                    <span style="color: #2d5a27; font-size: 13px; font-weight: 500;">🏒 NHL Draft:</span>
+                    <span style="color: #2d5a27; margin-left: 5px; font-size: 13px;">{{ player.nhl_draft }}</span>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- No Results Message -->
+    <div id="noRosterResults" style="display: none; text-align: center; padding: 40px; color: #666;">
+        <h3>No players found matching your criteria.</h3>
+        <p>Try adjusting your search or filter settings.</p>
+    </div>
+</div>
+
+<style>
+.roster-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+}
+
+#rosterSearch:focus, #positionFilter:focus {
+    outline: none;
+    border-color: #900;
+    box-shadow: 0 0 0 3px rgba(192, 0, 0, 0.1);
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('rosterSearch');
+    const positionFilter = document.getElementById('positionFilter');
+    const rosterCards = document.querySelectorAll('.roster-card');
+    const totalCount = document.getElementById('totalRosterCount');
+    const visibleCount = document.getElementById('visibleRosterCount');
+    const noResults = document.getElementById('noRosterResults');
+    
+    function updateRosterDisplay() {
+        const searchTerm = searchInput.value.toLowerCase().trim();
+        const selectedPosition = positionFilter.value.toLowerCase();
+        let visibleCards = 0;
+        
+        rosterCards.forEach(card => {
+            const playerName = card.querySelector('h3').textContent.toLowerCase();
+            const playerPosition = card.getAttribute('data-position').toLowerCase();
+            
+            const matchesSearch = playerName.includes(searchTerm) || playerPosition.includes(searchTerm);
+            const matchesPosition = !selectedPosition || playerPosition.includes(selectedPosition);
+            
+            if (matchesSearch && matchesPosition) {
+                card.style.display = 'block';
+                visibleCards++;
+            } else {
+                card.style.display = 'none';
+            }
+        });
+        
+        visibleCount.textContent = visibleCards;
+        
+        // Show/hide no results message
+        if (visibleCards === 0) {
+            noResults.style.display = 'block';
+        } else {
+            noResults.style.display = 'none';
+        }
+    }
+    
+    searchInput.addEventListener('input', updateRosterDisplay);
+    positionFilter.addEventListener('change', updateRosterDisplay);
+});
+
+function clearRosterFilters() {
+    document.getElementById('rosterSearch').value = '';
+    document.getElementById('positionFilter').value = '';
+    
+    document.querySelectorAll('.roster-card').forEach(card => {
+        card.style.display = 'block';
+    });
+    
+    document.getElementById('visibleRosterCount').textContent = document.getElementById('totalRosterCount').textContent;
+    document.getElementById('noRosterResults').style.display = 'none';
+}
+</script>
+{% endblock %} 

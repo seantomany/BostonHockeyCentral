@@ -1,0 +1,366 @@
+{% extends "base.html" %}
+{% block title %}All-Time Record - Boston Hockey Central{% endblock %}
+{% block content %}
+<div style="padding: 20px 0;">
+    <h2 style="color: #c00; margin-bottom: 30px; text-align: center;">Boston University All-Time Hockey Record</h2>
+    
+    <!-- Summary Stats -->
+    <div style="background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); margin-bottom: 30px;">
+        <h3 style="color: #c00; text-align: center; margin-bottom: 25px;">Overall Record Summary</h3>
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 20px;">
+            <div style="background: linear-gradient(135deg, #28a745, #20c997); color: white; padding: 20px; border-radius: 10px; text-align: center;">
+                <h4 style="margin: 0 0 10px 0;">Wins</h4>
+                <p style="font-size: 2em; font-weight: bold; margin: 0;" id="totalWins">0</p>
+            </div>
+            <div style="background: linear-gradient(135deg, #dc3545, #c82333); color: white; padding: 20px; border-radius: 10px; text-align: center;">
+                <h4 style="margin: 0 0 10px 0;">Losses</h4>
+                <p style="font-size: 2em; font-weight: bold; margin: 0;" id="totalLosses">0</p>
+            </div>
+            <div style="background: linear-gradient(135deg, #ffc107, #e0a800); color: white; padding: 20px; border-radius: 10px; text-align: center;">
+                <h4 style="margin: 0 0 10px 0;">Ties</h4>
+                <p style="font-size: 2em; font-weight: bold; margin: 0;" id="totalTies">0</p>
+            </div>
+            <div style="background: linear-gradient(135deg, #c00, #a00); color: white; padding: 20px; border-radius: 10px; text-align: center;">
+                <h4 style="margin: 0 0 10px 0;">Win %</h4>
+                <p style="font-size: 2em; font-weight: bold; margin: 0;" id="winPercentage">0%</p>
+            </div>
+            <div style="background: linear-gradient(135deg, #007bff, #0056b3); color: white; padding: 20px; border-radius: 10px; text-align: center;">
+                <h4 style="margin: 0 0 10px 0;">Total Games</h4>
+                <p style="font-size: 2em; font-weight: bold; margin: 0;" id="totalGames">{{ games|length }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div style="background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); margin-bottom: 30px;">
+        <h3 style="color: #c00; margin-bottom: 20px; text-align: center;">Game Filters</h3>
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px;">
+            
+            <!-- Opponent Filter - Changed to searchable input -->
+            <div style="position: relative;">
+                <label style="display: block; color: #333; font-weight: bold; margin-bottom: 8px;">Opponent:</label>
+                <input type="text" id="opponentFilter" placeholder="Search for opponent..." 
+                       style="width: 100%; padding: 10px; border: 2px solid #c00; border-radius: 6px; background: white; box-sizing: border-box;">
+                <div id="opponentSuggestions" style="position: absolute; top: 100%; left: 0; right: 0; background: white; border: 1px solid #ccc; border-radius: 0 0 6px 6px; max-height: 200px; overflow-y: auto; z-index: 1000; display: none;"></div>
+            </div>
+            
+            <!-- BU Goals Filter -->
+            <div>
+                <label style="display: block; color: #333; font-weight: bold; margin-bottom: 8px;">BU Goals:</label>
+                <select id="buGoalsFilter" style="width: 100%; padding: 10px; border: 2px solid #c00; border-radius: 6px; background: white;">
+                    <option value="">Any</option>
+                    <option value="0">0 Goals</option>
+                    <option value="1">1 Goal</option>
+                    <option value="2">2 Goals</option>
+                    <option value="3">3 Goals</option>
+                    <option value="4">4 Goals</option>
+                    <option value="5">5 Goals</option>
+                    <option value="6">6+ Goals</option>
+                </select>
+            </div>
+            
+            <!-- Opponent Goals Filter -->
+            <div>
+                <label style="display: block; color: #333; font-weight: bold; margin-bottom: 8px;">Opponent Goals:</label>
+                <select id="oppGoalsFilter" style="width: 100%; padding: 10px; border: 2px solid #c00; border-radius: 6px; background: white;">
+                    <option value="">Any</option>
+                    <option value="0">0 Goals</option>
+                    <option value="1">1 Goal</option>
+                    <option value="2">2 Goals</option>
+                    <option value="3">3 Goals</option>
+                    <option value="4">4 Goals</option>
+                    <option value="5">5 Goals</option>
+                    <option value="6">6+ Goals</option>
+                </select>
+            </div>
+            
+            <!-- Result Filter -->
+            <div>
+                <label style="display: block; color: #333; font-weight: bold; margin-bottom: 8px;">Result:</label>
+                <select id="resultFilter" style="width: 100%; padding: 10px; border: 2px solid #c00; border-radius: 6px; background: white;">
+                    <option value="">All Results</option>
+                    <option value="W">Wins</option>
+                    <option value="L">Losses</option>
+                    <option value="T">Ties</option>
+                </select>
+            </div>
+        </div>
+        
+        <div style="text-align: center;">
+            <button onclick="clearAllFilters()" style="background: #666; color: white; padding: 10px 20px; border: none; border-radius: 6px; margin-right: 10px; cursor: pointer;">Clear All</button>
+            <span style="color: #666;">Showing <span id="visibleGames">{{ games|length }}</span> of {{ games|length }} games</span>
+        </div>
+    </div>
+
+    <!-- Filtered Record Display -->
+    <div id="filteredRecord" style="background: linear-gradient(135deg, #c00, #a00); color: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); margin-bottom: 30px; text-align: center; display: none;">
+        <h3 style="margin: 0 0 15px 0;">Filtered Record</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 15px;">
+            <div>
+                <div style="font-size: 1.5em; font-weight: bold;" id="filteredWins">0</div>
+                <div style="opacity: 0.9;">Wins</div>
+            </div>
+            <div>
+                <div style="font-size: 1.5em; font-weight: bold;" id="filteredLosses">0</div>
+                <div style="opacity: 0.9;">Losses</div>
+            </div>
+            <div>
+                <div style="font-size: 1.5em; font-weight: bold;" id="filteredTies">0</div>
+                <div style="opacity: 0.9;">Ties</div>
+            </div>
+            <div>
+                <div style="font-size: 1.5em; font-weight: bold;" id="filteredWinPct">0%</div>
+                <div style="opacity: 0.9;">Win %</div>
+            </div>
+        </div>
+        <div style="margin-top: 10px; font-size: 1.1em;" id="filteredDescription">All games</div>
+    </div>
+
+    <!-- Games Table -->
+    <div style="background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+        <h3 style="color: #c00; margin-bottom: 20px; text-align: center;">Game Results</h3>
+        
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="background: #c00; color: white;">
+                        <th style="padding: 12px 8px; text-align: left; border: none;">Date</th>
+                        <th style="padding: 12px 8px; text-align: left; border: none;">Opponent</th>
+                        <th style="padding: 12px 8px; text-align: center; border: none;">Result</th>
+                        <th style="padding: 12px 8px; text-align: center; border: none;">BU Score</th>
+                        <th style="padding: 12px 8px; text-align: center; border: none;">Opp Score</th>
+                        <th style="padding: 12px 8px; text-align: left; border: none;">Venue</th>
+                    </tr>
+                </thead>
+                <tbody id="gamesTableBody">
+                    {% for game in games %}
+                    <tr class="game-row" 
+                        data-opponent="{{ game.opponent }}" 
+                        data-bu-score="{{ game.bu_score }}" 
+                        data-opp-score="{{ game.opp_score }}" 
+                        data-result="{{ game.result_type }}"
+                        style="border-bottom: 1px solid #e9ecef;">
+                        <td style="padding: 10px 8px; font-size: 14px;">{{ game.date }}</td>
+                        <td style="padding: 10px 8px; font-weight: 500;">{{ game.opponent }}</td>
+                        <td style="padding: 10px 8px; text-align: center;">
+                            <span style="padding: 4px 8px; border-radius: 4px; font-weight: bold; color: white; 
+                                        background: {% if game.result_type == 'W' %}#28a745{% elif game.result_type == 'L' %}#dc3545{% else %}#ffc107{% endif %};">
+                                {{ game.result }}
+                            </span>
+                        </td>
+                        <td style="padding: 10px 8px; text-align: center; font-weight: bold; font-size: 18px; color: #c00;">{{ game.bu_score }}</td>
+                        <td style="padding: 10px 8px; text-align: center; font-weight: bold; font-size: 18px; color: #666;">{{ game.opp_score }}</td>
+                        <td style="padding: 10px 8px; font-size: 14px; color: #666;">{{ game.venue }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- No Results Message -->
+    <div id="noResults" style="display: none; text-align: center; padding: 40px; color: #666; background: white; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); margin-top: 20px;">
+        <h3>No games found matching your criteria.</h3>
+        <p>Try adjusting your filters to see more results.</p>
+    </div>
+</div>
+
+<script>
+let gamesData = {{ games | tojson }};
+let allOpponents = [];
+
+document.addEventListener('DOMContentLoaded', function() {
+    calculateOverallStats();
+    initializeOpponentSearch();
+    setupFilterListeners();
+});
+
+function calculateOverallStats() {
+    const wins = gamesData.filter(game => game.result_type === 'W').length;
+    const losses = gamesData.filter(game => game.result_type === 'L').length;
+    const ties = gamesData.filter(game => game.result_type === 'T').length;
+    const totalGames = wins + losses + ties;
+    const winPercentage = totalGames > 0 ? ((wins / totalGames) * 100).toFixed(1) : 0;
+    
+    document.getElementById('totalWins').textContent = wins;
+    document.getElementById('totalLosses').textContent = losses;
+    document.getElementById('totalTies').textContent = ties;
+    document.getElementById('winPercentage').textContent = winPercentage + '%';
+}
+
+function initializeOpponentSearch() {
+    allOpponents = [...new Set(gamesData.map(game => game.opponent))].sort();
+    
+    const opponentInput = document.getElementById('opponentFilter');
+    const suggestionsDiv = document.getElementById('opponentSuggestions');
+    
+    opponentInput.addEventListener('input', function() {
+        const value = this.value.toLowerCase();
+        
+        if (value.length === 0) {
+            suggestionsDiv.style.display = 'none';
+            return;
+        }
+        
+        const filtered = allOpponents.filter(opponent => 
+            opponent.toLowerCase().includes(value)
+        ).slice(0, 10);
+        
+        if (filtered.length === 0) {
+            suggestionsDiv.style.display = 'none';
+            return;
+        }
+        
+        suggestionsDiv.innerHTML = filtered.map(opponent => 
+            `<div style="padding: 10px; cursor: pointer; border-bottom: 1px solid #eee;" 
+                  onclick="selectOpponent('${opponent}')"
+                  onmouseover="this.style.background='#f5f5f5'" 
+                  onmouseout="this.style.background='white'">${opponent}</div>`
+        ).join('');
+        
+        suggestionsDiv.style.display = 'block';
+    });
+    
+    // Hide suggestions when clicking elsewhere
+    document.addEventListener('click', function(e) {
+        if (!e.target.closest('#opponentFilter') && !e.target.closest('#opponentSuggestions')) {
+            suggestionsDiv.style.display = 'none';
+        }
+    });
+}
+
+function selectOpponent(opponent) {
+    document.getElementById('opponentFilter').value = opponent;
+    document.getElementById('opponentSuggestions').style.display = 'none';
+    applyFilters();
+}
+
+function setupFilterListeners() {
+    const filters = ['opponentFilter', 'buGoalsFilter', 'oppGoalsFilter', 'resultFilter'];
+    
+    filters.forEach(filterId => {
+        document.getElementById(filterId).addEventListener('change', applyFilters);
+        if (filterId === 'opponentFilter') {
+            document.getElementById(filterId).addEventListener('input', applyFilters);
+        }
+    });
+}
+
+function applyFilters() {
+    const opponentFilter = document.getElementById('opponentFilter').value.toLowerCase();
+    const buGoalsFilter = document.getElementById('buGoalsFilter').value;
+    const oppGoalsFilter = document.getElementById('oppGoalsFilter').value;
+    const resultFilter = document.getElementById('resultFilter').value;
+    
+    const gameRows = document.querySelectorAll('.game-row');
+    let visibleCount = 0;
+    let filteredGames = [];
+    
+    gameRows.forEach(row => {
+        const opponent = row.getAttribute('data-opponent');
+        const buScore = parseInt(row.getAttribute('data-bu-score'));
+        const oppScore = parseInt(row.getAttribute('data-opp-score'));
+        const result = row.getAttribute('data-result');
+        
+        let visible = true;
+        
+        // Check opponent filter - now supports partial matches
+        if (opponentFilter && !opponent.toLowerCase().includes(opponentFilter)) {
+            visible = false;
+        }
+        
+        // Check BU goals filter
+        if (buGoalsFilter) {
+            if (buGoalsFilter === '6' && buScore < 6) {
+                visible = false;
+            } else if (buGoalsFilter !== '6' && buScore !== parseInt(buGoalsFilter)) {
+                visible = false;
+            }
+        }
+        
+        // Check opponent goals filter
+        if (oppGoalsFilter) {
+            if (oppGoalsFilter === '6' && oppScore < 6) {
+                visible = false;
+            } else if (oppGoalsFilter !== '6' && oppScore !== parseInt(oppGoalsFilter)) {
+                visible = false;
+            }
+        }
+        
+        // Check result filter
+        if (resultFilter && result !== resultFilter) {
+            visible = false;
+        }
+        
+        if (visible) {
+            row.style.display = '';
+            visibleCount++;
+            filteredGames.push({
+                result_type: result,
+                opponent: opponent,
+                bu_score: buScore,
+                opp_score: oppScore
+            });
+        } else {
+            row.style.display = 'none';
+        }
+    });
+    
+    document.getElementById('visibleGames').textContent = visibleCount;
+    
+    // Show/hide no results message
+    if (visibleCount === 0) {
+        document.getElementById('noResults').style.display = 'block';
+        document.getElementById('filteredRecord').style.display = 'none';
+    } else {
+        document.getElementById('noResults').style.display = 'none';
+        updateFilteredRecord(filteredGames, opponentFilter, buGoalsFilter, oppGoalsFilter, resultFilter);
+    }
+}
+
+function updateFilteredRecord(filteredGames, opponentFilter, buGoalsFilter, oppGoalsFilter, resultFilter) {
+    const wins = filteredGames.filter(game => game.result_type === 'W').length;
+    const losses = filteredGames.filter(game => game.result_type === 'L').length;
+    const ties = filteredGames.filter(game => game.result_type === 'T').length;
+    const total = wins + losses + ties;
+    const winPct = total > 0 ? ((wins / total) * 100).toFixed(1) : 0;
+    
+    document.getElementById('filteredWins').textContent = wins;
+    document.getElementById('filteredLosses').textContent = losses;
+    document.getElementById('filteredTies').textContent = ties;
+    document.getElementById('filteredWinPct').textContent = winPct + '%';
+    
+    // Build description
+    let description = '';
+    if (opponentFilter) description += `vs ${opponentFilter.charAt(0).toUpperCase() + opponentFilter.slice(1)}`;
+    if (buGoalsFilter) description += `${description ? ', ' : ''}BU ${buGoalsFilter === '6' ? '6+' : buGoalsFilter} goals`;
+    if (oppGoalsFilter) description += `${description ? ', ' : ''}Opp ${oppGoalsFilter === '6' ? '6+' : oppGoalsFilter} goals`;
+    if (resultFilter) description += `${description ? ', ' : ''}${resultFilter === 'W' ? 'Wins' : resultFilter === 'L' ? 'Losses' : 'Ties'} only`;
+    
+    document.getElementById('filteredDescription').textContent = description || 'All games';
+    
+    // Show filtered record if any filters are active
+    const hasFilters = opponentFilter || buGoalsFilter || oppGoalsFilter || resultFilter;
+    document.getElementById('filteredRecord').style.display = hasFilters ? 'block' : 'none';
+}
+
+function clearAllFilters() {
+    document.getElementById('opponentFilter').value = '';
+    document.getElementById('buGoalsFilter').value = '';
+    document.getElementById('oppGoalsFilter').value = '';
+    document.getElementById('resultFilter').value = '';
+    document.getElementById('opponentSuggestions').style.display = 'none';
+    
+    const gameRows = document.querySelectorAll('.game-row');
+    gameRows.forEach(row => {
+        row.style.display = '';
+    });
+    
+    document.getElementById('visibleGames').textContent = gamesData.length;
+    document.getElementById('noResults').style.display = 'none';
+    document.getElementById('filteredRecord').style.display = 'none';
+}
+</script>
+{% endblock %} 
