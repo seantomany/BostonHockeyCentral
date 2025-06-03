@@ -42,7 +42,7 @@
         <!-- Frozen Four Appearances -->
         <div onclick="showFrozenFourAppearances()" style="background: linear-gradient(135deg, #17a2b8, #138496); color: white; padding: 25px; border-radius: 12px; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.1); cursor: pointer; transition: transform 0.3s ease;">
             <h3 style="margin: 0 0 15px 0;">Frozen Four Appearances</h3>
-            <div style="font-size: 3em; font-weight: bold; margin: 10px 0;">24</div>
+            <div style="font-size: 3em; font-weight: bold; margin: 10px 0;">25</div>
             <p style="margin: 0; opacity: 0.9;">Most recent: 2025, 2024, 2023</p>
             <p style="margin: 5px 0 0 0; font-size: 0.9em; opacity: 0.7;">Click for details →</p>
         </div>
@@ -71,10 +71,11 @@
                 <p style="margin: 0; font-size: 0.9em; color: #666;">Former Terriers in NHL</p>
             </div>
             
-            <div style="text-align: center; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+            <div onclick="showHobeyBakerWinners()" style="text-align: center; padding: 15px; background: #f8f9fa; border-radius: 8px; cursor: pointer; transition: background-color 0.2s;" onmouseover="this.style.backgroundColor='#e9ecef'" onmouseout="this.style.backgroundColor='#f8f9fa'">
                 <h4 style="color: #c00; margin: 0 0 10px 0;">Hobey Baker Awards</h4>
-                <div style="font-size: 2em; font-weight: bold; color: #333; margin: 5px 0;">3</div>
+                <div style="font-size: 2em; font-weight: bold; color: #333; margin: 5px 0;">4</div>
                 <p style="margin: 0; font-size: 0.9em; color: #666;">Top College Player honors</p>
+                <p style="margin: 5px 0 0 0; font-size: 0.8em; color: #999; font-style: italic;">Click for details →</p>
             </div>
         </div>
     </div>
@@ -185,43 +186,81 @@ function showHockeyEastTitles() {
     document.getElementById('modalContent').innerHTML = `
         <div style="display: grid; gap: 15px;">
             <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; border-left: 4px solid #c00;">
-                <h4 style="color: #c00; margin: 0 0 10px 0;">🏆 2023 Champions</h4>
-                <p style="margin: 5px 0;"><strong>Final:</strong> BU 4, Merrimack 1</p>
+                <h4 style="color: #c00; margin: 0 0 10px 0;">🏆 2023 Champions (Most Recent)</h4>
+                <p style="margin: 5px 0;"><strong>Final:</strong> BU 3, Merrimack 2 (OT)</p>
                 <p style="margin: 5px 0;"><strong>Location:</strong> TD Garden, Boston</p>
-                <p style="margin: 5px 0;"><strong>MVP:</strong> Drew Commesso (G)</p>
+                <p style="margin: 5px 0;"><strong>MVP:</strong> Lane Hutson (BU)</p>
             </div>
             
             <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; border-left: 4px solid #c00;">
                 <h4 style="color: #c00; margin: 0 0 10px 0;">🏆 2018 Champions</h4>
-                <p style="margin: 5px 0;"><strong>Final:</strong> BU 4, Providence 1</p>
+                <p style="margin: 5px 0;"><strong>Final:</strong> BU 2, Providence 0</p>
                 <p style="margin: 5px 0;"><strong>Location:</strong> TD Garden, Boston</p>
-                <p style="margin: 5px 0;"><strong>MVP:</strong> Jake Oettinger (G)</p>
+                <p style="margin: 5px 0;"><strong>MVP:</strong> Jake Oettinger (BU)</p>
             </div>
             
             <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; border-left: 4px solid #c00;">
                 <h4 style="color: #c00; margin: 0 0 10px 0;">🏆 2015 Champions</h4>
-                <p style="margin: 5px 0;"><strong>Final:</strong> BU 4, UMass Lowell 1</p>
+                <p style="margin: 5px 0;"><strong>Final:</strong> BU 5, UMass Lowell 3</p>
                 <p style="margin: 5px 0;"><strong>Location:</strong> TD Garden, Boston</p>
-                <p style="margin: 5px 0;"><strong>MVP:</strong> Jack Eichel (F)</p>
+                <p style="margin: 5px 0;"><strong>MVP:</strong> Jack Eichel (BU)</p>
             </div>
             
             <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; border-left: 4px solid #c00;">
                 <h4 style="color: #c00; margin: 0 0 10px 0;">🏆 2009 Champions</h4>
-                <p style="margin: 5px 0;"><strong>Final:</strong> BU 4, UMass Lowell 1</p>
+                <p style="margin: 5px 0;"><strong>Final:</strong> BU 1, UMass Lowell 0</p>
                 <p style="margin: 5px 0;"><strong>Location:</strong> TD Garden, Boston</p>
-                <p style="margin: 5px 0;"><strong>MVP:</strong> Kieran Millan (G)</p>
+                <p style="margin: 5px 0;"><strong>MVP:</strong> Kieran Millan (BU)</p>
             </div>
             
             <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; border-left: 4px solid #c00;">
                 <h4 style="color: #c00; margin: 0 0 10px 0;">🏆 2006 Champions</h4>
-                <p style="margin: 5px 0;"><strong>Final:</strong> BU 3, Boston College 1</p>
+                <p style="margin: 5px 0;"><strong>Final:</strong> BU 2, Boston College 1 (OT)</p>
                 <p style="margin: 5px 0;"><strong>Location:</strong> TD Garden, Boston</p>
-                <p style="margin: 5px 0;"><strong>MVP:</strong> John Curry (G)</p>
+                <p style="margin: 5px 0;"><strong>MVP:</strong> David Van der Gulik (BU)</p>
+            </div>
+            
+            <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; border-left: 4px solid #c00;">
+                <h4 style="color: #c00; margin: 0 0 10px 0;">🏆 1997 Champions</h4>
+                <p style="margin: 5px 0;"><strong>Final:</strong> BU 4, New Hampshire 2</p>
+                <p style="margin: 5px 0;"><strong>Location:</strong> TD Garden, Boston</p>
+                <p style="margin: 5px 0;"><strong>MVP:</strong> Michel Larocque (BU)</p>
+            </div>
+            
+            <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; border-left: 4px solid #c00;">
+                <h4 style="color: #c00; margin: 0 0 10px 0;">🏆 1995 Champions</h4>
+                <p style="margin: 5px 0;"><strong>Final:</strong> BU 3, Providence 2</p>
+                <p style="margin: 5px 0;"><strong>Location:</strong> TD Garden, Boston</p>
+                <p style="margin: 5px 0;"><strong>MVP:</strong> Bob Bell (PC)</p>
+            </div>
+            
+            <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; border-left: 4px solid #c00;">
+                <h4 style="color: #c00; margin: 0 0 10px 0;">🏆 1994 Champions</h4>
+                <p style="margin: 5px 0;"><strong>Final:</strong> BU 3, UMass Lowell 2</p>
+                <p style="margin: 5px 0;"><strong>Location:</strong> TD Garden, Boston</p>
+                <p style="margin: 5px 0;"><strong>MVP:</strong> Dwayne Roloson (UML)</p>
+            </div>
+            
+            <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; border-left: 4px solid #c00;">
+                <h4 style="color: #c00; margin: 0 0 10px 0;">🏆 1991 Champions</h4>
+                <p style="margin: 5px 0;"><strong>Final:</strong> BU 4, Maine 3 (OT)</p>
+                <p style="margin: 5px 0;"><strong>Location:</strong> TD Garden, Boston</p>
+                <p style="margin: 5px 0;"><strong>MVP:</strong> Shawn McEachern (BU)</p>
+            </div>
+            
+            <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; border-left: 4px solid #c00;">
+                <h4 style="color: #c00; margin: 0 0 10px 0;">🏆 1986 Champions</h4>
+                <p style="margin: 5px 0;"><strong>Final:</strong> BU 9, Boston College 4</p>
+                <p style="margin: 5px 0;"><strong>Location:</strong> TD Garden, Boston</p>
+                <p style="margin: 5px 0;"><strong>MVP:</strong> Peter Marshall (BU)</p>
             </div>
             
             <div style="text-align: center; padding: 15px; background: #e9ecef; border-radius: 8px; margin-top: 10px;">
                 <p style="margin: 0; color: #666; font-style: italic;">
-                    <strong>Other Championships:</strong> 1997, 1995, 1994, 1991, 1986
+                    <strong>Tournament Record:</strong> 10 championships in 40 years (1985-2024)
+                </p>
+                <p style="margin: 5px 0 0 0; color: #666; font-style: italic;">
+                    <strong>Recent Results:</strong> 2024 Lost to BC 6-2 in final, 2025 Lost in semifinals
                 </p>
             </div>
         </div>
@@ -235,71 +274,73 @@ function showBeanpotTitles() {
         <div style="display: grid; gap: 15px; max-height: 500px; overflow-y: auto;">
             <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; border-left: 5px solid #dc3545;">
                 <h4 style="color: #dc3545; margin: 0 0 10px 0;">🏆 2025 Beanpot Champions (Most Recent)</h4>
-                <p style="margin: 5px 0; font-weight: bold;">Final: BU vs Boston College</p>
+                <p style="margin: 5px 0; font-weight: bold;">Final: BU 4, Boston College 1</p>
                 <p style="margin: 5px 0;">📍 TD Garden, Boston</p>
-                <p style="margin: 5px 0;">Historic 32nd title - most in tournament history</p>
+                <p style="margin: 5px 0;">32nd title - most in tournament history</p>
             </div>
             
             <div style="background: #fff3cd; padding: 15px; border-radius: 8px; border-left: 5px solid #ffc107;">
                 <h4 style="color: #856404; margin: 0 0 10px 0;">🏆 Recent Champions (2020s)</h4>
-                <p style="margin: 3px 0;">• <strong>2022:</strong> BU def. Northeastern 1-0 (OT)</p>
-                <p style="margin: 3px 0;">• <strong>2021:</strong> Tournament cancelled (COVID-19)</p>
-                <p style="margin: 3px 0;">• <strong>2020:</strong> BU def. Boston College 5-4 (OT)</p>
+                <p style="margin: 3px 0;">• <strong>2025:</strong> BU 4, Boston College 1</p>
+                <p style="margin: 3px 0;">• <strong>2022:</strong> BU 1, Northeastern 0 (OT)</p>
+                <p style="margin: 3px 0;">• <strong>2021:</strong> Northeastern 5, BU 4 (2OT) - BU Runner-up</p>
+                <p style="margin: 3px 0;">• <strong>2020:</strong> Northeastern 5, BU 4 (2OT) - BU Runner-up</p>
             </div>
 
             <div style="background: #d1ecf1; padding: 15px; border-radius: 8px; border-left: 5px solid #17a2b8;">
-                <h4 style="color: #0c5460; margin: 0 0 10px 0;">🏆 Golden Era (2010s)</h4>
-                <p style="margin: 3px 0;">• <strong>2015:</strong> BU def. Boston College 4-3 (2OT)</p>
-                <p style="margin: 3px 0;">• <strong>2013:</strong> BU def. Northeastern 3-2</p>
-                <p style="margin: 3px 0;">• <strong>2009:</strong> BU def. Boston College 5-2</p>
-                <p style="margin: 3px 0;">• <strong>2007:</strong> BU def. Boston College 2-1</p>
-                <p style="margin: 3px 0;">• <strong>2006:</strong> BU def. Boston College 2-1</p>
-                <p style="margin: 3px 0;">• <strong>2005:</strong> BU def. Northeastern 3-2</p>
+                <h4 style="color: #0c5460; margin: 0 0 10px 0;">🏆 Tournament History Highlights</h4>
+                <p style="margin: 3px 0;">• <strong>Most Championships:</strong> 32 (Tournament record)</p>
+                <p style="margin: 3px 0;">• <strong>First Championship:</strong> Harvard 7, BU 4 (1952) - BU Runner-up</p>
+                <p style="margin: 3px 0;">• <strong>First BU Win:</strong> 1958 - BU 9, Northeastern 3</p>
+                <p style="margin: 3px 0;">• <strong>Tournament Era:</strong> 1952-present (73 tournaments)</p>
             </div>
 
             <div style="background: #d4edda; padding: 15px; border-radius: 8px; border-left: 5px solid #28a745;">
-                <h4 style="color: #155724; margin: 0 0 10px 0;">🏆 Championship Streaks</h4>
-                <p style="margin: 3px 0;">• <strong>Three-peat:</strong> 1995, 1996, 1997</p>
-                <p style="margin: 3px 0;">• <strong>Back-to-back:</strong> 2005-2006, 2006-2007</p>
-                <p style="margin: 3px 0;">• <strong>Dominant 70s:</strong> 6 titles in the decade</p>
+                <h4 style="color: #155724; margin: 0 0 10px 0;">📊 Tournament Records (Source: <a href="https://www.tdgarden.com/events/beanpot/records-team" style="color: #155724;">TD Garden</a>)</h4>
+                <p style="margin: 3px 0;">• <strong>Most goals, one team, one game:</strong> 15 (BC vs. NU, 1961)</p>
+                <p style="margin: 3px 0;">• <strong>Most assists, one team, one game:</strong> 24 (BU vs. NU, 1971)</p>
+                <p style="margin: 3px 0;">• <strong>Most points, one team, tournament:</strong> 51 (BU, 1978)</p>
+                <p style="margin: 3px 0;">• <strong>Longest scoring streak:</strong> 104 games (BU, 1963-2014)</p>
             </div>
 
             <div style="background: #f8d7da; padding: 15px; border-radius: 8px; border-left: 5px solid #dc3545;">
-                <h4 style="color: #721c24; margin: 0 0 10px 0;">📊 Tournament Records</h4>
-                <p style="margin: 3px 0;">• <strong>Total Championships:</strong> 32 (Most all-time)</p>
-                <p style="margin: 3px 0;">• <strong>Championship Game Appearances:</strong> 42</p>
-                <p style="margin: 3px 0;">• <strong>Win Percentage in Finals:</strong> 76.2%</p>
-                <p style="margin: 3px 0;">• <strong>Most Common Opponent:</strong> Boston College (12 finals)</p>
-                <p style="margin: 3px 0;">• <strong>Longest Drought:</strong> 1983-1994 (11 years)</p>
+                <h4 style="color: #721c24; margin: 0 0 10px 0;">🏒 Notable Recent Results</h4>
+                <p style="margin: 3px 0;">• <strong>2024:</strong> Northeastern 4, BU 3 (OT) - BU Runner-up</p>
+                <p style="margin: 3px 0;">• <strong>2023:</strong> Northeastern 2, Harvard 2 (Shootout) - BU 3rd place</p>
+                <p style="margin: 3px 0;">• <strong>2016:</strong> BC 1, BU 0 (OT) - BU Runner-up (Lowest scoring final)</p>
+                <p style="margin: 3px 0;">• <strong>2015:</strong> Harvard saves record: 63 vs BU (BU 4-3, 2OT)</p>
             </div>
 
             <div style="background: #e2e3e5; padding: 15px; border-radius: 8px; border-left: 5px solid #6c757d;">
-                <h4 style="color: #495057; margin: 0 0 10px 0;">🏒 Notable Moments</h4>
-                <p style="margin: 3px 0;">• First Beanpot Championship: <strong>1958</strong></p>
-                <p style="margin: 3px 0;">• Overtime Thriller: <strong>2015 Double-OT win vs BC</strong></p>
-                <p style="margin: 3px 0;">• Shutout Special: <strong>2022 1-0 OT win vs Northeastern</strong></p>
-                <p style="margin: 3px 0;">• High-Scoring: <strong>2020 5-4 OT thriller vs BC</strong></p>
+                <h4 style="color: #495057; margin: 0 0 10px 0;">🏒 Tournament Tradition</h4>
+                <p style="margin: 3px 0;">• Held annually at TD Garden since 1952</p>
+                <p style="margin: 3px 0;">• Features BU, BC, Harvard, and Northeastern</p>
+                <p style="margin: 3px 0;">• BU leads all-time with 32 championships</p>
+                <p style="margin: 3px 0;">• Known as "Boston's Hockey Tournament"</p>
             </div>
+        </div>
+        <div style="margin-top: 15px; padding: 10px; background: #f8f9fa; border-radius: 6px; text-align: center;">
+            <small style="color: #666;">Data source: <a href="https://www.tdgarden.com/events/beanpot/results" target="_blank" style="color: #c00;">Official TD Garden Beanpot Results</a></small>
         </div>
     `;
     document.getElementById('championshipModal').style.display = 'block';
 }
 
 function showFrozenFourAppearances() {
-    document.getElementById('modalTitle').textContent = 'Frozen Four Appearances (24 times)';
+    document.getElementById('modalTitle').textContent = 'Frozen Four Appearances (25 times)';
     document.getElementById('modalContent').innerHTML = `
         <div style="margin-bottom: 20px; padding: 15px; background: #f3e5f5; border-radius: 8px; border-left: 4px solid #9c27b0;">
             <h4 style="color: #7b1fa2; margin: 0 0 10px 0;">🏒 Elite Postseason Program</h4>
-            <p style="margin: 0; color: #333;">Boston University has reached the Frozen Four 24 times, making them one of the most successful programs in NCAA tournament history.</p>
+            <p style="margin: 0; color: #333;">Boston University has reached the Frozen Four 25 times, making them one of the most successful programs in NCAA tournament history.</p>
         </div>
         
         <div style="display: grid; gap: 15px;">
-            <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; border-left: 4px solid #c00;">
-                <h4 style="color: #c00; margin: 0 0 10px 0;">🏆 2025 Frozen Four</h4>
-                <p style="margin: 5px 0;"><strong>Result:</strong> National Champions</p>
-                <p style="margin: 5px 0;"><strong>Final:</strong> BU 3, Western Michigan 2</p>
+            <div style="background: #fef2f2; padding: 15px; border-radius: 8px; border-left: 4px solid #dc2626;">
+                <h4 style="color: #dc2626; margin: 0 0 10px 0;">🥈 2025 Frozen Four - National Runners-Up</h4>
+                <p style="margin: 5px 0;"><strong>Result:</strong> National Championship Final</p>
+                <p style="margin: 5px 0;"><strong>Final:</strong> Western Michigan 6, BU 2</p>
                 <p style="margin: 5px 0;"><strong>Location:</strong> St. Louis, MO</p>
-                <p style="margin: 10px 0 0 0; font-style: italic; color: #666;">Most recent championship, completing perfect Frozen Four run.</p>
+                <p style="margin: 10px 0 0 0; font-style: italic; color: #666;">Third consecutive Frozen Four, reached championship game.</p>
             </div>
             
             <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; border-left: 4px solid #c00;">
@@ -326,6 +367,14 @@ function showFrozenFourAppearances() {
                 <p style="margin: 10px 0 0 0; font-style: italic; color: #666;">Thrilling overtime championship victory.</p>
             </div>
             
+            <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; border-left: 4px solid #c00;">
+                <h4 style="color: #c00; margin: 0 0 10px 0;">🥈 2015 Frozen Four</h4>
+                <p style="margin: 5px 0;"><strong>Result:</strong> National Championship Final</p>
+                <p style="margin: 5px 0;"><strong>Final:</strong> Providence 4, BU 3</p>
+                <p style="margin: 5px 0;"><strong>Location:</strong> Boston, MA</p>
+                <p style="margin: 10px 0 0 0; font-style: italic; color: #666;">Runner-up finish on home ice.</p>
+            </div>
+            
             <div style="text-align: center; padding: 15px; background: #e9ecef; border-radius: 8px; margin-top: 10px;">
                 <p style="margin: 0; color: #666; font-style: italic;">
                     <strong>Championship Games:</strong> 12 appearances (5 wins, 7 losses)
@@ -334,6 +383,62 @@ function showFrozenFourAppearances() {
                     <strong>Recent Success:</strong> 3 consecutive Frozen Four appearances (2023-2025)
                 </p>
             </div>
+        </div>
+    `;
+    document.getElementById('championshipModal').style.display = 'block';
+}
+
+function showHobeyBakerWinners() {
+    document.getElementById('modalTitle').textContent = 'Hobey Baker Awards (4 winners)';
+    document.getElementById('modalContent').innerHTML = `
+        <div style="margin-bottom: 20px; padding: 15px; background: #f3e5f5; border-radius: 8px; border-left: 4px solid #9c27b0;">
+            <h4 style="color: #7b1fa2; margin: 0 0 10px 0;">🏒 College Hockey's Top Honor</h4>
+            <p style="margin: 0; color: #333;">The Hobey Baker Award is given annually to college hockey's top player who "exhibits strength of character both on and off the ice." BU has produced 4 winners since the award's inception in 1981.</p>
+        </div>
+        
+        <div style="display: grid; gap: 15px;">
+            <div style="background: #fff9c4; padding: 15px; border-radius: 8px; border-left: 4px solid #f59e0b;">
+                <h4 style="color: #d97706; margin: 0 0 10px 0;">🏆 2024 Hobey Baker Winner (Most Recent)</h4>
+                <p style="margin: 5px 0;"><strong>Winner:</strong> Macklin Celebrini (Center)</p>
+                <p style="margin: 5px 0;"><strong>Hometown:</strong> North Vancouver, British Columbia</p>
+                <p style="margin: 5px 0;"><strong>Season Stats:</strong> Outstanding freshman year performance</p>
+                <p style="margin: 10px 0 0 0; font-style: italic; color: #666;">Youngest winner in award history and projected #1 NHL Draft pick.</p>
+            </div>
+            
+            <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; border-left: 4px solid #c00;">
+                <h4 style="color: #c00; margin: 0 0 10px 0;">🏆 2015 Hobey Baker Winner</h4>
+                <p style="margin: 5px 0;"><strong>Winner:</strong> Jack Eichel (Center)</p>
+                <p style="margin: 5px 0;"><strong>Hometown:</strong> North Chelmsford, Massachusetts</p>
+                <p style="margin: 5px 0;"><strong>Season Stats:</strong> 26 goals, 45 assists, 71 points in 40 games</p>
+                <p style="margin: 10px 0 0 0; font-style: italic; color: #666;">Led BU to Hockey East championship and #2 overall NHL Draft pick.</p>
+            </div>
+            
+            <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; border-left: 4px solid #c00;">
+                <h4 style="color: #c00; margin: 0 0 10px 0;">🏆 2009 Hobey Baker Winner</h4>
+                <p style="margin: 5px 0;"><strong>Winner:</strong> Matt Gilroy (Defense)</p>
+                <p style="margin: 5px 0;"><strong>Hometown:</strong> North Bellmore, New York</p>
+                <p style="margin: 5px 0;"><strong>Season Stats:</strong> 15 goals, 28 assists, 43 points in 44 games</p>
+                <p style="margin: 10px 0 0 0; font-style: italic; color: #666;">Captain who led BU to 2009 NCAA Championship as an undrafted senior.</p>
+            </div>
+            
+            <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; border-left: 4px solid #c00;">
+                <h4 style="color: #c00; margin: 0 0 10px 0;">🏆 1998 Hobey Baker Winner</h4>
+                <p style="margin: 5px 0;"><strong>Winner:</strong> Chris Drury (Left wing)</p>
+                <p style="margin: 5px 0;"><strong>Hometown:</strong> Trumbull, Connecticut</p>
+                <p style="margin: 5px 0;"><strong>Season Stats:</strong> 32 goals, 26 assists, 58 points in 42 games</p>
+                <p style="margin: 10px 0 0 0; font-style: italic; color: #666;">Led BU to NCAA Championship in 1995 and was a Hobey finalist in 1997.</p>
+            </div>
+            
+            <div style="background: #e9ecef; padding: 15px; border-radius: 8px; border-left: 4px solid #6c757d;">
+                <h4 style="color: #495057; margin: 0 0 10px 0;">🥈 Notable BU Finalists</h4>
+                <p style="margin: 3px 0;">• <strong>2009:</strong> Colin Wilson (Left wing) - Finalist same year as Gilroy</p>
+                <p style="margin: 3px 0;">• <strong>1997:</strong> Chris Drury (Left wing) - Finalist before winning in 1998</p>
+                <p style="margin: 3px 0;">• <strong>1996:</strong> Jay Pandolfo (Left wing) - Three-time All-American</p>
+                <p style="margin: 3px 0;">• <strong>1984:</strong> Cleon Daskalakis (Goaltender) - Outstanding netminder</p>
+            </div>
+        </div>
+        <div style="margin-top: 15px; padding: 10px; background: #f8f9fa; border-radius: 6px; text-align: center;">
+            <small style="color: #666;">Source: <a href="https://en.wikipedia.org/wiki/Hobey_Baker_Award" target="_blank" style="color: #c00;">Wikipedia - Hobey Baker Award</a></small>
         </div>
     `;
     document.getElementById('championshipModal').style.display = 'block';

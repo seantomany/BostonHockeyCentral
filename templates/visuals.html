@@ -1,140 +1,91 @@
 {% extends "base.html" %}
-{% block title %}Visuals & Data - Boston Hockey Central{% endblock %}
+{% block title %}Team Statistics - Boston Hockey Central{% endblock %}
 {% block content %}
 <div style="padding: 20px 0;">
     <h2 style="color: #c00; margin-bottom: 30px; text-align: center;">Boston University Hockey Statistics</h2>
     
-    <!-- Program Overview -->
-    <div style="background: linear-gradient(135deg, #c00, #a00); color: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); margin-bottom: 40px; text-align: center;">
-        <h3 style="margin: 0 0 25px 0; font-size: 1.8em;">Program Overview</h3>
-        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px;">
-            <div>
-                <div style="font-size: 3em; font-weight: bold;">{{ players|length }}</div>
-                <div style="font-size: 1.1em; opacity: 0.9;">Total Players</div>
-            </div>
-            <div>
-                <div style="font-size: 3em; font-weight: bold;">{{ stats.total_points }}</div>
-                <div style="font-size: 1.1em; opacity: 0.9;">Total Points</div>
-            </div>
-            <div>
-                <div style="font-size: 3em; font-weight: bold;">{{ stats.total_games }}</div>
-                <div style="font-size: 1.1em; opacity: 0.9;">Total Games</div>
-            </div>
-            <div>
-                <div style="font-size: 3em; font-weight: bold;">{{ "%.1f"|format(stats.avg_ppg) }}</div>
-                <div style="font-size: 1.1em; opacity: 0.9;">Average PPG</div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Top 10 Scorers -->
-    <div style="background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); margin-bottom: 40px;">
-        <h3 style="color: #c00; margin: 0 0 25px 0; text-align: center;">🏆 Top 10 All-Time Point Scorers</h3>
-        <div style="display: grid; gap: 15px;">
-            {% set sorted_players = players|sort(attribute='points', reverse=True) %}
-            {% for player in sorted_players %}
-            {% if loop.index <= 10 %}
-            <div style="display: flex; align-items: center; padding: 15px; background: #f8f9fa; border-radius: 8px; border-left: 4px solid #c00;">
-                <div style="font-size: 1.5em; font-weight: bold; margin-right: 20px; color: #c00; min-width: 40px;">{{ loop.index }}</div>
-                <div style="flex: 1;">
-                    <div style="font-weight: bold; color: #333; margin-bottom: 5px;">{{ player.name }}</div>
-                    <div style="color: #666;">{{ player.points }} points ({{ player.goals }}G, {{ player.assists }}A) • {{ player.career }}</div>
-                </div>
-            </div>
-            {% endif %}
-            {% endfor %}
-        </div>
-    </div>
-
-    <!-- Statistics Grid -->
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px;">
+    <div style="background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); margin-bottom: 30px;">
+        <h3 style="color: #c00; margin: 0 0 20px 0; text-align: center;">Program Overview</h3>
         
-        <!-- Record Holders -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px;">
+            <div style="text-align: center; padding: 15px; background: linear-gradient(135deg, #c00, #a00); color: white; border-radius: 8px;">
+                <div style="font-size: 2em; font-weight: bold;">848</div>
+                <div>All-Time Skaters</div>
+            </div>
+            
+            <div style="text-align: center; padding: 15px; background: linear-gradient(135deg, #007bff, #0056b3); color: white; border-radius: 8px;">
+                <div style="font-size: 2em; font-weight: bold;">63</div>
+                <div>All-Time Goalies</div>
+            </div>
+            
+            <div style="text-align: center; padding: 15px; background: linear-gradient(135deg, #28a745, #1e7e34); color: white; border-radius: 8px;">
+                <div style="font-size: 2em; font-weight: bold;">24,000+</div>
+                <div>Total Career Points</div>
+            </div>
+            
+            <div style="text-align: center; padding: 15px; background: linear-gradient(135deg, #ffc107, #e0a800); color: #333; border-radius: 8px;">
+                <div style="font-size: 2em; font-weight: bold;">35,000+</div>
+                <div>Total Games Played</div>
+            </div>
+            
+            <div style="text-align: center; padding: 15px; background: linear-gradient(135deg, #17a2b8, #117a8b); color: white; border-radius: 8px;">
+                <div style="font-size: 2em; font-weight: bold;">25</div>
+                <div>Frozen Four Appearances</div>
+            </div>
+            
+            <div style="text-align: center; padding: 15px; background: linear-gradient(135deg, #6f42c1, #5a32a3); color: white; border-radius: 8px;">
+                <div style="font-size: 2em; font-weight: bold;">5</div>
+                <div>NCAA Championships</div>
+            </div>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+        
         <div style="background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
-            <h4 style="color: #c00; margin: 0 0 20px 0; text-align: center;">🎯 Record Holders</h4>
+            <h3 style="color: #c00; margin: 0 0 20px 0; text-align: center;">Championship History</h3>
             
-            {% set top_scorer = players|max(attribute='points') %}
-            <div style="margin-bottom: 15px; padding: 12px; background: #f8f9fa; border-radius: 8px;">
-                <strong>Most Points:</strong><br>
-                {{ top_scorer.name }}<br>
-                <span style="color: #c00;">{{ top_scorer.points }} points</span>
+            <div style="padding: 15px; background: #f8f9fa; border-radius: 8px; margin-bottom: 15px;">
+                <div style="font-weight: bold; color: #c00; margin-bottom: 5px;">NCAA Championships: 5</div>
+                <div style="color: #666; font-size: 0.9em;">1971, 1972, 1978, 1995, 2009</div>
             </div>
             
-            {% set top_goal_scorer = players|max(attribute='goals') %}
-            <div style="margin-bottom: 15px; padding: 12px; background: #f8f9fa; border-radius: 8px;">
-                <strong>Most Goals:</strong><br>
-                {{ top_goal_scorer.name }}<br>
-                <span style="color: #c00;">{{ top_goal_scorer.goals }} goals</span>
+            <div style="padding: 15px; background: #f8f9fa; border-radius: 8px; margin-bottom: 15px;">
+                <div style="font-weight: bold; color: #c00; margin-bottom: 5px;">Beanpot Championships: 32</div>
+                <div style="color: #666; font-size: 0.9em;">Most recent: 2025 (BU 4, BC 1)</div>
             </div>
             
-            {% set top_assist_leader = players|max(attribute='assists') %}
-            <div style="margin-bottom: 15px; padding: 12px; background: #f8f9fa; border-radius: 8px;">
-                <strong>Most Assists:</strong><br>
-                {{ top_assist_leader.name }}<br>
-                <span style="color: #c00;">{{ top_assist_leader.assists }} assists</span>
-            </div>
-            
-            {% set games_leader = players|max(attribute='gp') %}
-            <div style="padding: 12px; background: #f8f9fa; border-radius: 8px;">
-                <strong>Most Games:</strong><br>
-                {{ games_leader.name }}<br>
-                <span style="color: #c00;">{{ games_leader.gp }} games</span>
+            <div style="padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                <div style="font-weight: bold; color: #c00; margin-bottom: 5px;">Hockey East Tournament: 10</div>
+                <div style="color: #666; font-size: 0.9em;">Most recent: 2023</div>
             </div>
         </div>
 
-        <!-- Achievement Milestones -->
         <div style="background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
-            <h4 style="color: #c00; margin: 0 0 20px 0; text-align: center;">🏅 Milestones</h4>
+            <h3 style="color: #c00; margin: 0 0 20px 0; text-align: center;">Notable Records</h3>
             
-            <div style="margin-bottom: 15px; padding: 12px; background: #f8f9fa; border-radius: 8px; text-align: center;">
-                <div style="font-size: 2em; font-weight: bold; color: #c00;">{{ stats.players_100_plus }}</div>
-                <div style="color: #666;">Players with 100+ Points</div>
+            <div style="padding: 15px; background: #f8f9fa; border-radius: 8px; margin-bottom: 15px;">
+                <div style="font-weight: bold; color: #c00; margin-bottom: 5px;">Program Wins</div>
+                <div style="color: #666; font-size: 0.9em;">900+ all-time victories</div>
             </div>
             
-            <div style="margin-bottom: 15px; padding: 12px; background: #f8f9fa; border-radius: 8px; text-align: center;">
-                <div style="font-size: 2em; font-weight: bold; color: #c00;">{{ stats.players_200_plus }}</div>
-                <div style="color: #666;">Players with 200+ Points</div>
+            <div style="padding: 15px; background: #f8f9fa; border-radius: 8px; margin-bottom: 15px;">
+                <div style="font-weight: bold; color: #c00; margin-bottom: 5px;">NHL Alumni</div>
+                <div style="color: #666; font-size: 0.9em;">100+ former Terriers in NHL</div>
             </div>
             
-            <div style="margin-bottom: 15px; padding: 12px; background: #f8f9fa; border-radius: 8px; text-align: center;">
-                <div style="font-size: 2em; font-weight: bold; color: #c00;">{{ stats.players_50_goals }}</div>
-                <div style="color: #666;">Players with 50+ Goals</div>
-            </div>
-            
-            <div style="padding: 12px; background: #f8f9fa; border-radius: 8px; text-align: center;">
-                <div style="font-size: 2em; font-weight: bold; color: #c00;">{{ stats.players_50_assists }}</div>
-                <div style="color: #666;">Players with 50+ Assists</div>
+            <div style="padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                <div style="font-weight: bold; color: #c00; margin-bottom: 5px;">Hobey Baker Awards</div>
+                <div style="color: #666; font-size: 0.9em;">4 recipients of top player honor</div>
             </div>
         </div>
+    </div>
 
-        <!-- Program Totals -->
-        <div style="background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
-            <h4 style="color: #c00; margin: 0 0 20px 0; text-align: center;">📊 Program Totals</h4>
-            
-            <div style="margin-bottom: 15px; padding: 12px; background: #f8f9fa; border-radius: 8px; text-align: center;">
-                <div style="font-size: 2em; font-weight: bold; color: #c00;">{{ stats.total_goals }}</div>
-                <div style="color: #666;">Total Goals</div>
-            </div>
-            
-            <div style="margin-bottom: 15px; padding: 12px; background: #f8f9fa; border-radius: 8px; text-align: center;">
-                <div style="font-size: 2em; font-weight: bold; color: #c00;">{{ stats.total_assists }}</div>
-                <div style="color: #666;">Total Assists</div>
-            </div>
-            
-            <div style="margin-bottom: 15px; padding: 12px; background: #f8f9fa; border-radius: 8px; text-align: center;">
-                <div style="font-size: 2em; font-weight: bold; color: #c00;">{{ "%.1f"|format(stats.avg_career_length) }}</div>
-                <div style="color: #666;">Avg Career Length</div>
-            </div>
-            
-            <div style="padding: 12px; background: #f8f9fa; border-radius: 8px; text-align: center;">
-                {% if stats.goals_assists_ratio > 0 %}
-                <div style="font-size: 2em; font-weight: bold; color: #c00;">{{ "%.2f"|format(stats.goals_assists_ratio) }}:1</div>
-                {% else %}
-                <div style="font-size: 2em; font-weight: bold; color: #c00;">N/A</div>
-                {% endif %}
-                <div style="color: #666;">Goals:Assists Ratio</div>
-            </div>
-        </div>
+    <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin-top: 30px; text-align: center;">
+        <p style="margin: 0; color: #666; font-style: italic;">
+            <strong>Note:</strong> For detailed player statistics and records, visit the All-Time Players section. 
+            Historical data represents career totals for all players who competed for Boston University.
+        </p>
     </div>
 </div>
 {% endblock %} 

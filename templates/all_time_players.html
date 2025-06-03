@@ -1,112 +1,250 @@
 <!DOCTYPE html>
 <html lang="en">
 {% extends "base.html" %}
-{% block title %}All-time Players{% endblock %}
+{% block title %}All-Time Players - Boston Hockey Central{% endblock %}
 {% block content %}
-<div style="padding: 20px;">
-    <h2 style="color: #c00; margin-bottom: 20px;">Boston University All-Time Players</h2>
+<div style="padding: 20px 0;">
+    <h2 style="color: #c00; margin-bottom: 30px; text-align: center;">Boston University All-Time Players</h2>
     
-    <!-- Simple Search Bar -->
-    <div style="margin-bottom: 20px;">
-        <input type="text" id="searchInput" placeholder="Search players by name..." 
-               style="width: 300px; padding: 10px; font-size: 16px; border: 2px solid #c00; border-radius: 5px;">
-        <button onclick="clearSearch()" style="padding: 10px 15px; margin-left: 10px; background-color: #c00; color: white; border: none; border-radius: 5px; cursor: pointer;">Clear</button>
+    <!-- Tab Navigation -->
+    <div style="text-align: center; margin-bottom: 30px;">
+        <button id="skatersTab" onclick="showTab('skaters')" style="background: #c00; color: white; padding: 12px 30px; border: none; border-radius: 6px 6px 0 0; margin-right: 2px; cursor: pointer; font-size: 16px; font-weight: bold;">
+            Skaters ({{ players|length }})
+        </button>
+        <button id="goaliesTab" onclick="showTab('goalies')" style="background: #666; color: white; padding: 12px 30px; border: none; border-radius: 6px 6px 0 0; cursor: pointer; font-size: 16px; font-weight: bold;">
+            Goalies ({{ goalies|length }})
+        </button>
     </div>
 
-    <!-- Quick Stats -->
-    <div style="margin-bottom: 20px; background-color: #f8f8f8; padding: 15px; border-radius: 5px;">
-        <p><strong>Total Players:</strong> <span id="totalPlayers">{{ players|length }}</span></p>
-        <p><strong>Showing:</strong> <span id="visiblePlayers">{{ players|length }}</span> players</p>
-    </div>
-
-    <!-- Simplified Player Cards -->
-    <div id="playerCards" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 15px;">
-        {% for player in players %}
-        <div class="player-card" style="background: white; border: 1px solid #ddd; border-radius: 8px; padding: 15px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); transition: transform 0.2s;">
-            <h3 style="color: #c00; margin: 0 0 10px 0; font-size: 18px;">{{ player.name }}</h3>
-            <p style="margin: 5px 0; color: #666;"><strong>Career:</strong> {{ player.career }}</p>
-            <div style="display: flex; justify-content: space-between; margin: 10px 0;">
-                <span><strong>GP:</strong> {{ player.gp }}</span>
-                <span><strong>Goals:</strong> {{ player.goals }}</span>
-                <span><strong>Assists:</strong> {{ player.assists }}</span>
-            </div>
-            <div style="text-align: center; padding: 10px; background-color: #f0f0f0; border-radius: 5px; margin-top: 10px;">
-                <strong style="color: #c00; font-size: 18px;">{{ player.points }} Points</strong>
-                {% if player.gp > 0 %}
-                <br><small>{{ (player.points / player.gp) | round(2) }} PPG</small>
-                {% endif %}
-            </div>
+    <!-- Skaters Section -->
+    <div id="skatersContent" style="background: white; padding: 30px; border-radius: 0 12px 12px 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+        <h3 style="color: #c00; margin: 0 0 25px 0; text-align: center;">All-Time Skaters</h3>
+        
+        <!-- Search Bar for Skaters -->
+        <div style="margin-bottom: 20px; text-align: center;">
+            <input type="text" id="skaterSearch" placeholder="Search skaters by name..." 
+                   style="padding: 10px; border: 2px solid #c00; border-radius: 6px; width: 300px; font-size: 16px;">
+            <button onclick="clearSkaterSearch()" style="padding: 10px 15px; margin-left: 10px; background: #c00; color: white; border: none; border-radius: 6px; cursor: pointer;">Clear</button>
         </div>
-        {% endfor %}
+        
+        <div style="margin-bottom: 20px; text-align: center; color: #666;">
+            Showing <span id="skaterCount">{{ players|length }}</span> of {{ players|length }} skaters
+        </div>
+        
+        <!-- Skater Cards -->
+        <div id="skaterCards" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px;">
+            {% for player in players %}
+            <div class="skater-card" style="background: white; border: 1px solid #ddd; border-radius: 8px; padding: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); transition: transform 0.2s;">
+                <h4 style="color: #c00; margin: 0 0 15px 0; font-size: 18px;">{{ player.name }}</h4>
+                <p style="margin: 5px 0; color: #666;"><strong>Career:</strong> {{ player.career }}</p>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 15px 0;">
+                    <div style="text-align: center; padding: 8px; background: #f8f9fa; border-radius: 4px;">
+                        <div style="font-size: 1.2em; font-weight: bold; color: #c00;">{{ player.gp }}</div>
+                        <div style="font-size: 0.9em; color: #666;">GP</div>
+                    </div>
+                    <div style="text-align: center; padding: 8px; background: #f8f9fa; border-radius: 4px;">
+                        <div style="font-size: 1.2em; font-weight: bold; color: #c00;">{{ player.goals }}</div>
+                        <div style="font-size: 0.9em; color: #666;">Goals</div>
+                    </div>
+                    <div style="text-align: center; padding: 8px; background: #f8f9fa; border-radius: 4px;">
+                        <div style="font-size: 1.2em; font-weight: bold; color: #007bff;">{{ player.assists }}</div>
+                        <div style="font-size: 0.9em; color: #666;">Assists</div>
+                    </div>
+                    <div style="text-align: center; padding: 8px; background: #f8f9fa; border-radius: 4px;">
+                        <div style="font-size: 1.2em; font-weight: bold; color: #666;">{{ player.pim }}</div>
+                        <div style="font-size: 0.9em; color: #666;">PIM</div>
+                    </div>
+                </div>
+                
+                <div style="text-align: center; padding: 15px; background: linear-gradient(135deg, #c00, #a00); color: white; border-radius: 6px; margin-top: 15px;">
+                    <div style="font-size: 1.5em; font-weight: bold;">{{ player.points }} Points</div>
+                    {% if player.gp > 0 %}
+                    <div style="font-size: 0.9em; opacity: 0.9;">{{ "%.2f"|format(player.points / player.gp) }} PPG</div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <!-- No Results Message for Skaters -->
+        <div id="noSkaterResults" style="display: none; text-align: center; padding: 40px; color: #666;">
+            <h4>No skaters found matching your search.</h4>
+            <p>Try searching for a different name or clear your search to see all players.</p>
+        </div>
     </div>
 
-    <!-- No Results Message -->
-    <div id="noResults" style="display: none; text-align: center; padding: 40px; color: #666;">
-        <h3>No players found matching your search.</h3>
-        <p>Try searching for a different name or clear your search to see all players.</p>
+    <!-- Goalies Section -->
+    <div id="goaliesContent" style="background: white; padding: 30px; border-radius: 0 12px 12px 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); display: none;">
+        <h3 style="color: #c00; margin: 0 0 25px 0; text-align: center;">All-Time Goalies</h3>
+        
+        <!-- Search Bar for Goalies -->
+        <div style="margin-bottom: 20px; text-align: center;">
+            <input type="text" id="goalieSearch" placeholder="Search goalies by name..." 
+                   style="padding: 10px; border: 2px solid #c00; border-radius: 6px; width: 300px; font-size: 16px;">
+            <button onclick="clearGoalieSearch()" style="padding: 10px 15px; margin-left: 10px; background: #c00; color: white; border: none; border-radius: 6px; cursor: pointer;">Clear</button>
+        </div>
+        
+        <div style="margin-bottom: 20px; text-align: center; color: #666;">
+            Showing <span id="goalieCount">{{ goalies|length }}</span> of {{ goalies|length }} goalies
+        </div>
+        
+        <!-- Goalie Cards -->
+        <div id="goalieCards" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px;">
+            {% for goalie in goalies %}
+            <div class="goalie-card" style="background: white; border: 1px solid #ddd; border-radius: 8px; padding: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); transition: transform 0.2s;">
+                <h4 style="color: #c00; margin: 0 0 15px 0; font-size: 18px;">{{ goalie.name }}</h4>
+                <p style="margin: 5px 0; color: #666;"><strong>Career:</strong> {{ goalie.career }}</p>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin: 15px 0;">
+                    <div style="text-align: center; padding: 8px; background: #f8f9fa; border-radius: 4px;">
+                        <div style="font-size: 1.1em; font-weight: bold; color: #c00;">{{ goalie.gp }}</div>
+                        <div style="font-size: 0.8em; color: #666;">GP</div>
+                    </div>
+                    <div style="text-align: center; padding: 8px; background: #f8f9fa; border-radius: 4px;">
+                        <div style="font-size: 1.1em; font-weight: bold; color: #c00;">{{ goalie.gaa }}</div>
+                        <div style="font-size: 0.8em; color: #666;">GAA</div>
+                    </div>
+                    <div style="text-align: center; padding: 8px; background: #f8f9fa; border-radius: 4px;">
+                        <div style="font-size: 1.1em; font-weight: bold; color: #007bff;">{{ goalie.sv_pct }}</div>
+                        <div style="font-size: 0.8em; color: #666;">SV%</div>
+                    </div>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin: 10px 0;">
+                    <div style="text-align: center; padding: 8px; background: #e8f5e8; border-radius: 4px;">
+                        <div style="font-size: 1.1em; font-weight: bold; color: #28a745;">{{ goalie.w }}</div>
+                        <div style="font-size: 0.8em; color: #666;">Wins</div>
+                    </div>
+                    <div style="text-align: center; padding: 8px; background: #fce8e8; border-radius: 4px;">
+                        <div style="font-size: 1.1em; font-weight: bold; color: #dc3545;">{{ goalie.l }}</div>
+                        <div style="font-size: 0.8em; color: #666;">Losses</div>
+                    </div>
+                    <div style="text-align: center; padding: 8px; background: #f8f9fa; border-radius: 4px;">
+                        <div style="font-size: 1.1em; font-weight: bold; color: #666;">{{ goalie.t }}</div>
+                        <div style="font-size: 0.8em; color: #666;">Ties</div>
+                    </div>
+                </div>
+                
+                <div style="text-align: center; padding: 10px; background: #f8f9fa; border-radius: 4px; margin-top: 10px;">
+                    <div style="color: #666; font-size: 0.9em;">
+                        <strong>Minutes:</strong> {{ goalie.mins }} | <strong>Saves:</strong> {{ goalie.saves }}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <!-- No Results Message for Goalies -->
+        <div id="noGoalieResults" style="display: none; text-align: center; padding: 40px; color: #666;">
+            <h4>No goalies found matching your search.</h4>
+            <p>Try searching for a different name or clear your search to see all goalies.</p>
+        </div>
     </div>
 </div>
 
 <style>
-.player-card:hover {
+.skater-card:hover, .goalie-card:hover {
     transform: translateY(-2px);
     box-shadow: 0 4px 8px rgba(0,0,0,0.15);
 }
 
-#searchInput:focus {
+#skaterSearch:focus, #goalieSearch:focus {
     outline: none;
     border-color: #900;
 }
 </style>
 
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    const searchInput = document.getElementById('searchInput');
-    const playerCards = document.querySelectorAll('.player-card');
-    const totalPlayersSpan = document.getElementById('totalPlayers');
-    const visiblePlayersSpan = document.getElementById('visiblePlayers');
-    const noResults = document.getElementById('noResults');
+function showTab(tab) {
+    const skatersTab = document.getElementById('skatersTab');
+    const goaliesTab = document.getElementById('goaliesTab');
+    const skatersContent = document.getElementById('skatersContent');
+    const goaliesContent = document.getElementById('goaliesContent');
     
-    function updateSearch() {
-        const searchTerm = searchInput.value.toLowerCase().trim();
-        let visibleCount = 0;
-        
-        playerCards.forEach(card => {
-            const playerName = card.querySelector('h3').textContent.toLowerCase();
-            
-            if (playerName.includes(searchTerm)) {
-                card.style.display = 'block';
-                visibleCount++;
-            } else {
-                card.style.display = 'none';
-            }
-        });
-        
-        visiblePlayersSpan.textContent = visibleCount;
-        
-        // Show/hide no results message
-        if (visibleCount === 0 && searchTerm !== '') {
-            noResults.style.display = 'block';
-        } else {
-            noResults.style.display = 'none';
-        }
+    if (tab === 'skaters') {
+        skatersTab.style.background = '#c00';
+        goaliesTab.style.background = '#666';
+        skatersContent.style.display = 'block';
+        goaliesContent.style.display = 'none';
+    } else {
+        skatersTab.style.background = '#666';
+        goaliesTab.style.background = '#c00';
+        skatersContent.style.display = 'none';
+        goaliesContent.style.display = 'block';
     }
+}
+
+// Search functionality for skaters
+document.getElementById('skaterSearch').addEventListener('input', function() {
+    const searchValue = this.value.toLowerCase();
+    const cards = document.querySelectorAll('.skater-card');
+    const noResults = document.getElementById('noSkaterResults');
+    let visibleCount = 0;
     
-    searchInput.addEventListener('input', updateSearch);
-    searchInput.addEventListener('keyup', function(event) {
-        if (event.key === 'Enter') {
-            updateSearch();
+    cards.forEach(card => {
+        const name = card.querySelector('h4').textContent.toLowerCase();
+        if (name.includes(searchValue)) {
+            card.style.display = 'block';
+            visibleCount++;
+        } else {
+            card.style.display = 'none';
         }
     });
+    
+    document.getElementById('skaterCount').textContent = visibleCount;
+    
+    // Show/hide no results message
+    if (visibleCount === 0 && searchValue !== '') {
+        noResults.style.display = 'block';
+    } else {
+        noResults.style.display = 'none';
+    }
 });
 
-function clearSearch() {
-    document.getElementById('searchInput').value = '';
-    document.querySelectorAll('.player-card').forEach(card => {
+// Search functionality for goalies
+document.getElementById('goalieSearch').addEventListener('input', function() {
+    const searchValue = this.value.toLowerCase();
+    const cards = document.querySelectorAll('.goalie-card');
+    const noResults = document.getElementById('noGoalieResults');
+    let visibleCount = 0;
+    
+    cards.forEach(card => {
+        const name = card.querySelector('h4').textContent.toLowerCase();
+        if (name.includes(searchValue)) {
+            card.style.display = 'block';
+            visibleCount++;
+        } else {
+            card.style.display = 'none';
+        }
+    });
+    
+    document.getElementById('goalieCount').textContent = visibleCount;
+    
+    // Show/hide no results message
+    if (visibleCount === 0 && searchValue !== '') {
+        noResults.style.display = 'block';
+    } else {
+        noResults.style.display = 'none';
+    }
+});
+
+function clearSkaterSearch() {
+    document.getElementById('skaterSearch').value = '';
+    document.querySelectorAll('.skater-card').forEach(card => {
         card.style.display = 'block';
     });
-    document.getElementById('visiblePlayers').textContent = document.getElementById('totalPlayers').textContent;
-    document.getElementById('noResults').style.display = 'none';
+    document.getElementById('skaterCount').textContent = '848';
+    document.getElementById('noSkaterResults').style.display = 'none';
+}
+
+function clearGoalieSearch() {
+    document.getElementById('goalieSearch').value = '';
+    document.querySelectorAll('.goalie-card').forEach(card => {
+        card.style.display = 'block';
+    });
+    document.getElementById('goalieCount').textContent = '63';
+    document.getElementById('noGoalieResults').style.display = 'none';
 }
 </script>
 {% endblock %} 
