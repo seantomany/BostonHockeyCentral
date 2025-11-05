@@ -1,27 +1,74 @@
 {% extends "base.html" %}
 {% block title %}Schedule - Boston Hockey Central{% endblock %}
 {% block content %}
-<div style="padding: 20px 0;">
-    <h2 style="color: #c00; margin-bottom: 30px; text-align: center;">Boston University Terriers Schedule</h2>
-    
-    <div style="text-align: center; padding: 60px 20px; background: white; border-radius: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
-        <div style="font-size: 4em; margin-bottom: 20px;">📅</div>
-        <h3 style="color: #c00; margin-bottom: 15px;">Schedule Coming Soon!</h3>
-        <p style="color: #666; font-size: 1.1em; max-width: 500px; margin: 0 auto;">
-            We're working on bringing you the complete season schedule with game times, opponents, and results. 
-            Check back soon for updates!
+<div class="mt-2">
+    <h1 class="text-center">2024-25 Season Schedule</h1>
+
+    <div class="card text-center mt-3">
+        <div style="font-size: 4em; margin-bottom: 20px;">🏒</div>
+        <h2>Schedule Information</h2>
+        <p style="color: #666; font-size: 1.1em; max-width: 600px; margin: 20px auto;">
+            The BU Terriers compete in Hockey East, one of the premier conferences in college hockey.
+            The season runs from October through April, featuring conference games, non-conference matchups,
+            and tournament play.
         </p>
-        
-        <div style="margin-top: 40px; padding: 20px; background: #f8f9fa; border-radius: 10px; display: inline-block;">
-            <p style="color: #333; margin: 0;"><strong>Want to stay updated?</strong></p>
-            <p style="color: #666; margin: 5px 0 0 0;">Visit the official BU Athletics website for the latest schedule information.</p>
+    </div>
+
+    <div class="grid mt-3">
+        <div class="card">
+            <h3>🏆 Hockey East Schedule</h3>
+            <p>Conference games against traditional rivals including:</p>
+            <ul style="text-align: left; margin-top: 15px; color: #666;">
+                <li>Boston College</li>
+                <li>Northeastern</li>
+                <li>UMass</li>
+                <li>Providence</li>
+                <li>New Hampshire</li>
+                <li>Maine</li>
+                <li>And more...</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h3>🎯 Key Tournaments</h3>
+            <p>Major events throughout the season:</p>
+            <ul style="text-align: left; margin-top: 15px; color: #666;">
+                <li><strong>Beanpot Tournament</strong> (February)</li>
+                <li><strong>Hockey East Tournament</strong> (March)</li>
+                <li><strong>NCAA Tournament</strong> (March/April)</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h3>🏠 Home Venue</h3>
+            <p style="margin-top: 15px;">
+                <strong>Agganis Arena</strong><br>
+                925 Commonwealth Ave<br>
+                Boston, MA 02215
+            </p>
+            <p style="color: #666; margin-top: 15px;">
+                Capacity: 6,224<br>
+                Opened: 2005
+            </p>
         </div>
     </div>
-    
-    <!-- Quick Navigation Back -->
-    <div style="text-align: center; margin-top: 30px;">
-        <a href="/" style="background: #c00; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; margin: 0 10px;">← Back to Home</a>
-        <a href="/current-roster" style="background: #666; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; margin: 0 10px;">View Current Roster</a>
+
+    <div class="alert alert-info mt-3">
+        <strong>📅 Looking for the current schedule?</strong><br>
+        For the most up-to-date schedule information, game times, and ticket details,
+        please visit the official <a href="https://goterriers.com/sports/mens-ice-hockey" target="_blank" style="color: #c00; font-weight: bold;">BU Athletics website</a>.
+    </div>
+
+    <div class="alert alert-success mt-2">
+        <strong>💡 Pro Tip:</strong> Check out our <a href="/all-time-record" style="color: #c00; font-weight: bold;">All-Time Record</a>
+        page to see the complete history of BU hockey games, including scores and opponents from past seasons!
+    </div>
+
+    <!-- Quick Navigation -->
+    <div class="text-center mt-3">
+        <a href="/" class="btn">← Back to Home</a>
+        <a href="/current-roster" class="btn btn-secondary">View Current Roster</a>
+        <a href="/history" class="btn btn-secondary">View Championships</a>
     </div>
 </div>
 {% endblock %} 

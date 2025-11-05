@@ -3,8 +3,55 @@ import requests
 from bs4 import BeautifulSoup
 import re
 import os
+import logging
+from flask_caching import Cache
+from dotenv import load_dotenv
+from functools import wraps
 
+# Load environment variables
+load_dotenv()
+
+# Configure logging
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+)
+logger = logging.getLogger(__name__)
+
+# Initialize Flask app
 app = Flask(__name__)
+
+# Configure caching (5-minute default, 1-hour for player data)
+cache_config = {
+    'CACHE_TYPE': os.getenv('CACHE_TYPE', 'simple'),
+    'CACHE_DEFAULT_TIMEOUT': int(os.getenv('CACHE_DEFAULT_TIMEOUT', 300))
+}
+app.config.from_mapping(cache_config)
+cache = Cache(app)
+
+# Configuration URLs (can be overridden via .env)
+ROSTER_URL = os.getenv('ROSTER_URL', 'https://www.collegehockeynews.com/reports/roster/Boston-University/10')
+PLAYERS_URL = os.getenv('PLAYERS_URL', 'https://www.buhockeystats.com/players')
+RECORDS_URL = os.getenv('RECORDS_URL', 'https://www.buhockeystats.com/records')
+
+def handle_scraping_errors(fallback_value=None):
+    """Decorator to handle scraping errors gracefully"""
+    def decorator(func):
+        @wraps(func)
+        def wrapper(*args, **kwargs):
+            try:
+                return func(*args, **kwargs)
+            except requests.RequestException as e:
+                logger.error(f"Network error in {func.__name__}: {e}")
+                return fallback_value if fallback_value is not None else []
+            except AttributeError as e:
+                logger.error(f"Parsing error in {func.__name__} (HTML structure may have changed): {e}")
+                return fallback_value if fallback_value is not None else []
+            except Exception as e:
+                logger.error(f"Unexpected error in {func.__name__}: {e}")
+                return fallback_value if fallback_value is not None else []
+        return wrapper
+    return decorator
 
 @app.route('/')
 def hello_world():
@@ -78,20 +125,60 @@ def comparison():
 
 @app.route('/api/compare-players')
 def compare_players():
-    player1_name = request.args.get('player1')
-    player2_name = request.args.get('player2')
-    
+    """API endpoint for player comparison with validation"""
+    player1_name = request.args.get('player1', '').strip()
+    player2_name = request.args.get('player2', '').strip()
+
+    # Input validation
     if not player1_name or not player2_name:
-        return jsonify({'error': 'Both players must be specified'})
-    
-    players = scrape_all_time_players()
-    
-    # Find the two players
-    player1 = next((p for p in players if p['name'] == player1_name), None)
-    player2 = next((p for p in players if p['name'] == player2_name), None)
-    
-    if not player1 or not player2:
-        return jsonify({'error': 'One or both players not found'})
+        return jsonify({
+            'error': 'Both players must be specified',
+            'status': 'error'
+        }), 400
+
+    # Validate input length (prevent potential abuse)
+    if len(player1_name) > 100 or len(player2_name) > 100:
+        return jsonify({
+            'error': 'Player names too long',
+            'status': 'error'
+        }), 400
+
+    # Check if comparing the same player
+    if player1_name.lower() == player2_name.lower():
+        return jsonify({
+            'error': 'Please select two different players',
+            'status': 'error'
+        }), 400
+
+    try:
+        players = scrape_all_time_players()
+
+        if not players:
+            return jsonify({
+                'error': 'Unable to fetch player data. Please try again later.',
+                'status': 'error'
+            }), 503
+
+        # Find the two players
+        player1 = next((p for p in players if p['name'] == player1_name), None)
+        player2 = next((p for p in players if p['name'] == player2_name), None)
+
+        if not player1 or not player2:
+            missing = []
+            if not player1:
+                missing.append(player1_name)
+            if not player2:
+                missing.append(player2_name)
+            return jsonify({
+                'error': f'Player(s) not found: {", ".join(missing)}',
+                'status': 'error'
+            }), 404
+    except Exception as e:
+        logger.error(f"Error in compare_players: {e}")
+        return jsonify({
+            'error': 'An error occurred while processing your request',
+            'status': 'error'
+        }), 500
     
     # Get top 5 players in each category
     top5_goals = sorted(players, key=lambda x: x['goals'], reverse=True)[:5]
@@ -128,24 +215,30 @@ def compare_players():
     
     return jsonify(comparison_data)
 
+@cache.cached(timeout=3600, key_prefix='roster')  # Cache for 1 hour
+@handle_scraping_errors(fallback_value=[])
 def scrape_roster():
-    url = "https://www.collegehockeynews.com/reports/roster/Boston-University/10"
-    response = requests.get(url)
+    """Scrape current roster from College Hockey News"""
+    logger.info("Scraping current roster...")
+    response = requests.get(ROSTER_URL, timeout=10)
+    response.raise_for_status()
     soup = BeautifulSoup(response.content, 'html.parser')
 
     # Find the table containing the roster
-    table = soup.find('table')  # Adjust the selector as needed
+    table = soup.find('table')
+    if not table:
+        logger.warning("No roster table found")
+        return []
 
     roster = []
-
     for row in table.find_all('tr'):
         cols = row.find_all('td')
-        if len(cols) >= 10:  # Ensure there are enough columns after skipping the first
+        if len(cols) >= 10:  # Ensure there are enough columns
             player_data = {
-                'number': cols[1].text.strip() if len(cols) > 1 else 'N/A',  # Skip the first column
+                'number': cols[1].text.strip() if len(cols) > 1 else 'N/A',
                 'name': cols[2].text.strip() if len(cols) > 2 else 'N/A',
                 'year': cols[3].text.strip() if len(cols) > 3 else 'N/A',
-                'position': cols[4].text.strip() if len(cols) > 4 else 'N/A',  # Added position
+                'position': cols[4].text.strip() if len(cols) > 4 else 'N/A',
                 'height': cols[5].text.strip() if len(cols) > 5 else 'N/A',
                 'weight': cols[6].text.strip() if len(cols) > 6 else 'N/A',
                 'dob': cols[7].text.strip() if len(cols) > 7 else 'N/A',
@@ -155,67 +248,84 @@ def scrape_roster():
             }
             roster.append(player_data)
 
+    logger.info(f"Successfully scraped {len(roster)} players")
     return roster
 
+@cache.cached(timeout=3600, key_prefix='all_time_players')  # Cache for 1 hour
+@handle_scraping_errors(fallback_value=[])
 def scrape_all_time_players():
-    url = "https://www.buhockeystats.com/players"
-    response = requests.get(url)
+    """Scrape all-time player statistics"""
+    logger.info("Scraping all-time players...")
+    response = requests.get(PLAYERS_URL, timeout=10)
+    response.raise_for_status()
     soup = BeautifulSoup(response.content, 'html.parser')
 
     players = []
-    table = soup.find('table')  # Adjust the selector as needed
+    table = soup.find('table')
+    if not table:
+        logger.warning("No players table found")
+        return []
 
     for row in table.find_all('tr')[1:]:  # Skip header row
         cols = row.find_all('td')
-        player_data = {
-            'name': cols[0].text.strip(),
-            'career': cols[1].text.strip(),
-            'gp': int(cols[2].text.strip()) if cols[2].text.strip().isdigit() else 0,
-            'goals': int(cols[3].text.strip()) if cols[3].text.strip().isdigit() else 0,
-            'assists': int(cols[4].text.strip()) if cols[4].text.strip().isdigit() else 0,
-            'points': int(cols[5].text.strip()) if cols[5].text.strip().isdigit() else 0,
-            'pens': int(cols[6].text.strip()) if cols[6].text.strip().isdigit() else 0,
-            'pim': int(cols[7].text.strip()) if cols[7].text.strip().isdigit() else 0,
-        }
-        players.append(player_data)
+        if len(cols) >= 8:
+            player_data = {
+                'name': cols[0].text.strip(),
+                'career': cols[1].text.strip(),
+                'gp': int(cols[2].text.strip()) if cols[2].text.strip().isdigit() else 0,
+                'goals': int(cols[3].text.strip()) if cols[3].text.strip().isdigit() else 0,
+                'assists': int(cols[4].text.strip()) if cols[4].text.strip().isdigit() else 0,
+                'points': int(cols[5].text.strip()) if cols[5].text.strip().isdigit() else 0,
+                'pens': int(cols[6].text.strip()) if cols[6].text.strip().isdigit() else 0,
+                'pim': int(cols[7].text.strip()) if cols[7].text.strip().isdigit() else 0,
+            }
+            players.append(player_data)
 
+    logger.info(f"Successfully scraped {len(players)} all-time players")
     return players
 
+@cache.cached(timeout=3600, key_prefix='all_time_record')  # Cache for 1 hour
+@handle_scraping_errors(fallback_value=[])
 def scrape_all_time_record():
-    url = "https://www.buhockeystats.com/records"
-    response = requests.get(url)
+    """Scrape all-time game records"""
+    logger.info("Scraping all-time game records...")
+    response = requests.get(RECORDS_URL, timeout=10)
+    response.raise_for_status()
     soup = BeautifulSoup(response.content, 'html.parser')
 
     games = []
     table = soup.find('table')
+    if not table:
+        logger.warning("No records table found")
+        return []
 
-    if table:
-        for row in table.find_all('tr')[1:]:  # Skip header row
-            cols = row.find_all('td')
-            if len(cols) >= 3:
-                date = cols[0].text.strip()
-                opponent = cols[1].text.strip()
-                result = cols[2].text.strip()
-                
-                # Parse the result to extract BU score and opponent score
-                result_match = re.match(r'([WLT])(\d+)-(\d+)', result)
-                if result_match:
-                    result_type = result_match.group(1)  # W, L, or T
-                    bu_score = int(result_match.group(2))
-                    opp_score = int(result_match.group(3))
-                    
-                    game_data = {
-                        'date': date,
-                        'opponent': opponent,
-                        'result': result,
-                        'result_type': result_type,
-                        'bu_score': bu_score,
-                        'opp_score': opp_score,
-                        'venue': cols[3].text.strip() if len(cols) > 3 else '',
-                        'tournament': cols[4].text.strip() if len(cols) > 4 else '',
-                    }
-                    games.append(game_data)
+    for row in table.find_all('tr')[1:]:  # Skip header row
+        cols = row.find_all('td')
+        if len(cols) >= 3:
+            date = cols[0].text.strip()
+            opponent = cols[1].text.strip()
+            result = cols[2].text.strip()
 
+            # Parse the result to extract BU score and opponent score
+            result_match = re.match(r'([WLT])(\d+)-(\d+)', result)
+            if result_match:
+                result_type = result_match.group(1)  # W, L, or T
+                bu_score = int(result_match.group(2))
+                opp_score = int(result_match.group(3))
+
+                game_data = {
+                    'date': date,
+                    'opponent': opponent,
+                    'result': result,
+                    'result_type': result_type,
+                    'bu_score': bu_score,
+                    'opp_score': opp_score,
+                    'venue': cols[3].text.strip() if len(cols) > 3 else '',
+                    'tournament': cols[4].text.strip() if len(cols) > 4 else '',
+                }
+                games.append(game_data)
+
+    logger.info(f"Successfully scraped {len(games)} game records")
     return games
 
 def scrape_all_time_goalies():
